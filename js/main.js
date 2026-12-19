@@ -1,0 +1,518 @@
+// 自由之路：畫面與操作
+import * as E from './engine.js';
+import * as D from './data.js';
+import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js';
+
+const $ = id => document.getElementById(id);
+const app = $('app');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = E.fmt;
+const pct = n => (n > 0 ? '+' : '') + (Math.round(n * 10) / 10).toFixed(1) + '%';
+const LS = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+
+let room = null, st = null, tab = 'me', ringView = null, busy = false, market = null;
+const params = new URLSearchParams(location.search);
+
+fetch('market/days.json', { cache: 'no-cache' }).then(r => r.json()).then(m => { market = m; if (!room) render(); }).catch(() => {});
+
+// ---------- 共用 ----------
+function toast(m) {
+  const t = $('toast'); t.textContent = m; t.classList.add('on');
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2600);
+}
+async function act(...list) {
+  if (busy || !room) return;
+  busy = true;
+  try { for (const a of list) await room.act(a); } catch (e) { toast(e.message || '動作失敗'); } finally { busy = false; }
+}
+function modal(html) { const m = $('modal'); m.innerHTML = `<div class="box">${html}</div>`; m.hidden = false; }
+function closeModal() { $('modal').hidden = true; $('modal').innerHTML = ''; }
+const me = () => room && room.me;
+const meP = () => st && st.players[me()];
+const th = () => E.theme(st);
+
+// ---------- 主畫面切換 ----------
+function render() {
+  const keep = {}, focus = document.activeElement && document.activeElement.id;
+  document.querySelectorAll('#app input[id]').forEach(i => { keep[i.id] = i.value; });
+  if (!room || !st) app.innerHTML = homeHTML();
+  else if (st.status === 'lobby') app.innerHTML = lobbyHTML();
+  else app.innerHTML = gameHTML();
+  for (const [id, v] of Object.entries(keep)) { const i = $(id); if (i && v !== '') i.value = v; }
+  if (focus && $(focus)) $(focus).focus();
+  if (st && st.status === 'lobby') drawQR();
+  if (st && st.status === 'over') overModal(); else if (overShown) { overShown = false; closeModal(); }
+  tick();
+}
+
+function onState(s) { st = s; render(); }
+
+async function enterRoom(r) {
+  if (room) room.close();
+  room = r; st = null; tab = 'me'; ringView = null;
+  r.subscribe(onState);
+}
+
+// ---------- 首頁 ----------
+function boardArt() {
+  const sq = (x, y, c) => `<rect x="${x}" y="${y}" width="34" height="34" rx="6" fill="${c}"/>`;
+  const cols = ['#f2b705', '#2bb673', '#ef476f', '#3fa7f5', '#2bb673', '#14b8a6', '#9b5de5', '#ff8c42'];
+  let s = '';
+  for (let i = 0; i < 7; i++) { s += sq(40 + i * 38, 40, cols[i % 8]) + sq(40 + i * 38, 268, cols[(i + 3) % 8]); }
+  for (let i = 1; i < 6; i++) { s += sq(40, 40 + i * 38, cols[(i + 5) % 8]) + sq(268, 40 + i * 38, cols[(i + 1) % 8]); }
+  return `<svg viewBox="0 0 342 342" role="img" aria-label="自由之路棋盤示意圖">
+  <rect x="6" y="6" width="330" height="330" rx="26" fill="#24275a" stroke="#ff6fb5" stroke-width="4" stroke-dasharray="14 10"/>
+  ${s}
+  <rect x="84" y="84" width="174" height="174" rx="16" fill="#1b1d3f"/>
+  <text x="171" y="150" text-anchor="middle" fill="#ffc53d" font-size="30" font-weight="900" font-family="Noto Sans TC">被動收入</text>
+  <text x="171" y="186" text-anchor="middle" fill="#f4f1ff" font-size="22" font-family="Noto Sans TC">＞ 總支出</text>
+  <text x="171" y="222" text-anchor="middle" fill="#b9b6e0" font-size="15" font-family="Noto Sans TC">就能跳出打卡圈</text>
+  <circle cx="57" cy="57" r="9" fill="#fff" stroke="#ef476f" stroke-width="5"/><circle cx="285" cy="171" r="9" fill="#fff" stroke="#3fa7f5" stroke-width="5"/>
+  </svg>`;
+}
+
+function homeHTML() {
+  const name = LS.get('fr_name', '');
+  const code = (params.get('room') || '').toUpperCase().slice(0, 4);
+  const fb = hasFirebase();
+  return `<main class="home">
+  <section>
+    <h1>自由之路</h1>
+    <p class="lead">跳出打卡圈的理財桌遊。每回合是一個月：領薪水、買房收租、經營副業、投資台積電和比特幣，讓被動收入超過支出，再去實現夢想。</p>
+    <div class="panel">
+      <label>你的暱稱<input id="nm" maxlength="10" value="${esc(name)}" placeholder="例如：小明" autocomplete="nickname"></label>
+      ${fb ? `<button class="pri" data-a="create">建立連線房間</button>
+      <div class="row"><input id="code" maxlength="4" value="${esc(code)}" placeholder="房間代碼" autocapitalize="characters" style="flex:1 1 120px"><button data-a="join" style="flex:0 0 auto">加入房間</button></div>`
+      : `<p class="note">連線功能還沒設定好（需要 Firebase），現在可以先玩單機版。</p>`}
+      <button class="${fb ? '' : 'pri'}" data-a="solo">單機練習（對電腦）</button>
+      <button class="ghost" data-a="rules" style="color:var(--ink);border-color:#d6d0c0">怎麼玩？</button>
+      <p class="note">行情資料：${market ? `真實收盤價與財經頭條，更新於 ${esc(market.updated)}` : '讀取中…（讀不到時使用模擬行情）'}</p>
+    </div>
+  </section>
+  <section class="art">${boardArt()}</section>
+  </main>`;
+}
+
+function rulesHTML() {
+  return `<h2>怎麼玩</h2>
+  <p><b>目標：</b>讓「被動收入」超過「總支出」，跳出內圈「打卡圈」；進入外圈「自由大道」後，先讓自由收入再多 ${fmt(D.OUT_GOAL)}，或買下自己的夢想，就贏了。</p>
+  <p><b>每回合 = 一個月：</b>開始時自動領這個月的現金流（薪水＋被動收入－支出），再擲骰前進。</p>
+  <p><b>打卡圈格子：</b>機會（抽小投資或大投資）、市場（有人收購你的資產、通膨、加薪）、花錢（衝動消費一定要付）、公益（捐 10% 收入，3 回合可擲 2 顆骰）、家人（多一個小孩）、裁員（2 個月沒薪水）、進修（下次抽投資看 2 張選 1）、獎金。</p>
+  <p><b>交易所：</b>輪到你時可以買賣台積電、0050、0056、美股、比特幣、以太幣、黃金、美債。每回合播放一天的真實行情（漲跌放大 2.5 倍代表一個月），頭條新聞就是漲跌的原因。有配息的標的，配息算被動收入。台股習慣：漲是紅色、跌是綠色。</p>
+  <p><b>小心詐騙：</b>「保證獲利」「穩賺不賠」的投資卡是詐騙，買了錢就拿不回來。</p>
+  <p><b>借錢：</b>銀行借款以 1 萬為單位，每月利息 ${D.BANK_RATE} 元。付不出每月支出會破產：資產半價賣給銀行、停 2 回合，還是付不出就出局。</p>
+  <p><b>限時：</b>每回合有時間限制，超過時間或斷線，由 AI 幫你走完這回合。</p>
+  <button class="pri" data-a="close">知道了</button>`;
+}
+
+// ---------- 大廳 ----------
+function shareURL() { return `${location.origin}${location.pathname}?room=${st.code}`; }
+function lobbyHTML() {
+  const isHost = me() === st.host;
+  const S = st.settings;
+  const local = room.local;
+  const plist = st.seats.map(id => {
+    const p = st.players[id];
+    const on = p.bot || room.online.has(id);
+    return `<div class="pitem ${on ? '' : 'off'}"><span class="dot" style="background:${p.color}"></span><span class="nm">${esc(p.name)}</span>
+      ${id === st.host ? '<span class="tag">房主</span>' : ''}${id === me() ? '<span class="tag">你</span>' : ''}${!on ? '<span class="tag">離線</span>' : ''}
+      ${isHost && id !== st.host ? `<button class="bad" data-a="kick" data-id="${esc(id)}" style="min-height:34px;padding:2px 10px">移除</button>` : ''}</div>`;
+  }).join('');
+  const sel = (id, opts, val) => isHost
+    ? `<select id="${id}" data-a="set">${opts.map(([v, t]) => `<option value="${v}" ${String(v) === String(val) ? 'selected' : ''}>${t}</option>`).join('')}</select>`
+    : `<b>${esc((opts.find(o => String(o[0]) === String(val)) || [, ''])[1])}</b>`;
+  return `<main class="lobby">
+  <div class="row"><b style="color:var(--gold);font-size:22px;font-weight:900;flex:1">自由之路</b><button class="ghost" data-a="leave" style="flex:0 0 auto">離開</button></div>
+  ${local ? '' : `<div class="panel">
+    <div class="row" style="align-items:flex-start">
+      <div style="flex:1 1 200px;display:grid;gap:8px"><span class="note">房間代碼</span><div class="code">${esc(st.code)}</div>
+      <p class="note">朋友用手機打開連結，或掃 QR Code 就能加入。</p>
+      <button data-a="copy">複製邀請連結</button></div>
+      <div class="qr" id="qr" style="flex:0 0 auto"></div>
+    </div></div>`}
+  <div class="panel"><h2>玩家（${st.seats.length}/6）</h2><div class="plist">${plist}</div>
+    ${isHost ? `<button data-a="addBot" ${st.seats.length >= 6 ? 'disabled' : ''}>加入電腦玩家</button>` : ''}</div>
+  <div class="panel"><h2>遊戲設定</h2>
+    <label>版本 ${sel('sTheme', Object.entries(D.THEMES).map(([k, t]) => [k, t.name]), S.theme)}</label>
+    <label>每回合思考時間 ${sel('sTurn', [[30, '30 秒'], [45, '45 秒'], [60, '60 秒'], [90, '90 秒'], [120, '2 分鐘']], S.turnSec)}</label>
+    <label>整場遊戲時間 ${sel('sMax', [[0, '不限，玩到有人贏'], [20, '20 分鐘'], [30, '30 分鐘'], [45, '45 分鐘'], [60, '60 分鐘'], [90, '90 分鐘']], S.maxMin)}</label>
+    ${D.THEMES[S.theme].disclaimer ? `<p class="note">${esc(D.THEMES[S.theme].disclaimer)}</p>` : ''}
+    ${isHost ? `<button class="pri" data-a="start" ${st.seats.length < 2 ? 'disabled' : ''}>開始遊戲</button>` : '<p class="note">等房主開始遊戲…</p>'}
+  </div></main>`;
+}
+function drawQR() {
+  const el = $('qr');
+  if (!el || !window.qrcode) return;
+  try { const q = window.qrcode(0, 'M'); q.addData(shareURL()); q.make(); el.innerHTML = q.createImgTag(4, 0); } catch {}
+}
+
+// ---------- 棋盤 ----------
+function perimeter(W, H) {
+  const a = [];
+  for (let c = 0; c < W; c++) a.push([0, c]);
+  for (let r = 1; r < H - 1; r++) a.push([r, W - 1]);
+  for (let c = W - 1; c >= 0; c--) a.push([H - 1, c]);
+  for (let r = H - 2; r >= 1; r--) a.push([r, 0]);
+  return a;
+}
+function boardHTML(ring) {
+  const inner = ring === 'inner';
+  const W = inner ? 7 : 6, H = inner ? 7 : 5;
+  const pos = perimeter(W, H);
+  const T = st.turn, cp = E.cur(st);
+  const t = th();
+  const cells = (inner ? D.INNER.map(x => ({ t: x })) : D.OUTER).map((sq, i) => {
+    const info = D.SQUARE_INFO[sq.t];
+    let lb = info.name, extra = '', cls = '';
+    if (sq.t === 'BIZ') { lb = t.outerBiz[sq.b].name; const o = st.outerOwner && st.outerOwner[sq.b]; if (o && st.players[o]) { cls = ' owned'; extra = `--own:${st.players[o].color};`; } }
+    if (sq.t === 'DREAM') lb = t.dreams[sq.d].name;
+    const toks = st.seats.map(id => st.players[id]).filter(p => !p.out && p.ring === ring && p.pos === i)
+      .map(p => `<span class="tok" style="background:${p.color}" title="${esc(p.name)}">${esc(p.name.slice(0, 1))}</span>`).join('');
+    const here = cp.ring === ring && cp.pos === i ? ' here' : '';
+    return `<div class="cell${cls}${here}" style="grid-row:${pos[i][0] + 1};grid-column:${pos[i][1] + 1};background:${info.color};${extra}" title="${esc(info.tip)}"><span class="lb">${esc(lb)}</span><span class="toks">${toks}</span></div>`;
+  }).join('');
+  const dice = (T.dice || []).map(d => `<span class="die">${d}</span>`).join('');
+  const sqName = T.square ? D.SQUARE_INFO[T.square].name : '';
+  const center = `<div class="center" style="grid-row:2/${H};grid-column:2/${W}">
+    <div class="who"><span class="dot" style="background:${cp.color};display:inline-block;vertical-align:-1px"></span> ${esc(cp.name)}</div>
+    <div class="small muted">第 ${cp.turns} 個月・${cp.ring === 'inner' ? '打卡圈' : '自由大道'}</div>
+    ${dice ? `<div class="dice">${dice}</div>` : ''}
+    ${sqName ? `<div class="sq">走到「${esc(sqName)}」</div>` : ''}
+    ${T.note && inner ? `<div class="small muted">${esc(T.note)}</div>` : ''}
+  </div>`;
+  return `<div class="board ${inner ? 'inner' : 'outer'}" style="grid-template-columns:repeat(${W},minmax(0,1fr))">${cells}${center}</div>`;
+}
+
+// ---------- 卡片 ----------
+function cardHTML(c) {
+  if (!c) return '';
+  const T = st.turn;
+  if (c.type === 're' || c.type === 'biz' || c.type === 'scam') {
+    const col = c.type === 're' ? '#2bb673' : c.type === 'biz' ? '#14b8a6' : '#e0a000';
+    const roi = c.down ? Math.round(c.cf * 12 / c.down * 100) : 0;
+    return `<div class="dcard" style="--c:${col}"><div class="hd"><span>${c.type === 're' ? '房地產' : '事業'}・${esc(c.kind === '詐騙' ? '投資機會' : c.kind)}</span><span>${(T && T.card === c) || true ? '' : ''}</span></div>
+      <div class="bd"><div class="nm">${esc(c.name)}</div><div class="ds">${esc(c.desc || '')}</div>
+      <div class="kv"><div><small>總價</small><b>${fmt(c.cost)}</b></div><div><small>頭期款</small><b>${fmt(c.down)}</b></div>
+      ${c.cost > c.down ? `<div><small>貸款</small><b>${fmt(c.cost - c.down)}</b></div>` : ''}
+      <div><small>每月現金流</small><b class="${c.cf > 0 ? 'up' : ''}">+${fmt(c.cf)}</b></div><div><small>年報酬率</small><b>${roi}%</b></div></div></div></div>`;
+  }
+  if (c.type === 'dip') {
+    const a = st.market.assets[c.k];
+    return `<div class="dcard" style="--c:#3fa7f5"><div class="hd"><span>撿便宜</span><span>${Math.round((1 - c.disc) * 100)} 折</span></div>
+      <div class="bd"><div class="nm">${esc(a.name)}</div><div class="ds">${esc(c.desc)}</div>
+      <div class="kv"><div><small>現價（每${esc(a.unit)}）</small><b>${fmt(a.price)}</b></div><div><small>折扣價</small><b class="up">${fmt(a.price * (1 - c.disc))}</b></div></div></div></div>`;
+  }
+  const deckName = { news: '市場消息', splurge: '花錢' }[c.deck] || '消息';
+  const col = { news: '#3fa7f5', splurge: '#ef476f' }[c.deck] || '#9b5de5';
+  return `<div class="dcard" style="--c:${col}"><div class="hd"><span>${deckName}</span>${c.amount && c.deck === 'splurge' ? `<span>-${fmt(c.amount)}</span>` : ''}</div>
+    <div class="bd"><div class="nm" style="font-size:17px">${esc(c.desc || c.name)}</div></div></div>`;
+}
+function bizCardHTML(b, idx) {
+  const owner = st.outerOwner[idx];
+  return `<div class="dcard" style="--c:#2bb673"><div class="hd"><span>自由大道・大事業</span>${owner ? `<span>${esc(st.players[owner].name)} 的</span>` : ''}</div>
+    <div class="bd"><div class="nm">${esc(b.name)}</div>${b.desc ? `<div class="ds">${esc(b.desc)}</div>` : ''}
+    <div class="kv"><div><small>投資金額</small><b>${fmt(b.down)}</b></div><div><small>自由收入</small><b class="up">+${fmt(b.cf)}</b></div></div></div></div>`;
+}
+
+// ---------- 行動區 ----------
+function actHTML() {
+  const T = st.turn, cp = E.cur(st), p = meP();
+  const mine = p && T.pid === me() && st.status === 'playing';
+  const t = th();
+  let h = '';
+  if (st.status === 'over') return `<div class="act"><h3>遊戲結束</h3><div class="btns"><button class="pri" data-a="result">看結果</button></div></div>`;
+  if (!mine) {
+    h += `<h3>${esc(cp.name)} 的回合</h3>`;
+    if (T.card && T.phase !== 'pick') h += cardHTML(T.card);
+    if (T.phase === 'obiz') h += bizCardHTML(t.outerBiz[T.biz], T.biz);
+    h += `<p class="muted" style="color:var(--muted);margin:0">${cp.bot ? '電腦思考中…' : '等待對方操作…'}</p>`;
+  } else {
+    const cash = p.cash;
+    switch (T.phase) {
+      case 'dream':
+        h += `<h3>先選一個你的夢想</h3><p class="small" style="margin:0;color:var(--muted)">到了自由大道，走到自己的夢想格、付得起就能買下獲勝。</p><div class="btns">` +
+          t.dreams.map((d, i) => `<button data-a="dream" data-i="${i}">${esc(d.name)}<br><span class="small">${fmt(d.cost)}</span></button>`).join('') + '</div>';
+        break;
+      case 'roll': {
+        const o = E.dieOptions(p);
+        h += `<h3>輪到你了</h3>${T.note ? `<p style="margin:0">${esc(T.note)}</p>` : ''}<div class="btns">` +
+          o.map(n => `<button class="pri" data-a="roll" data-n="${n}">擲 ${n} 顆骰子</button>`).join('') + '</div>';
+        if (p.ring === 'inner' && E.passive(p) > E.totalExp(p)) h += '<p class="small" style="margin:0;color:var(--muted)">被動收入已經超過支出，下回合開始就會進入自由大道。</p>';
+        break;
+      }
+      case 'chooseDeal':
+        h += `<h3>投資機會</h3><p style="margin:0">要看小投資還是大投資？${p.intel ? '（你有進修情報：可以看 2 張選 1）' : ''}</p>
+          <div class="btns"><button class="ok" data-a="deal" data-s="small">小投資<br><span class="small">副業、車位、套房、撿便宜</span></button>
+          <button class="pri" data-a="deal" data-s="big">大投資<br><span class="small">頭期款 15 萬以上</span></button></div>`;
+        break;
+      case 'pick':
+        h += `<h3>選一張投資卡</h3><div class="pick2">${T.options.map((c, i) => `<div style="display:grid;gap:6px">${cardHTML(c)}<button class="pri" data-a="pick" data-i="${i}">選這張</button></div>`).join('')}</div>`;
+        break;
+      case 'deal': {
+        const c = T.card;
+        h += cardHTML(c);
+        if (c.type === 'dip') {
+          const def = Math.max(0, Math.min(Math.floor(cash * 0.3 / 1000) * 1000, 100000));
+          h += `<label class="small" style="color:var(--muted)">要投入多少錢（現金 ${fmt(cash)}）<input id="dipAmt" inputmode="numeric" value="${def}"></label>
+            <div class="btns"><button class="pri" data-a="dipBuy">買進</button><button class="bad" data-a="pass">不買</button></div>`;
+        } else if (c.type === 'stock') {
+          h += `<div class="btns"><button class="bad" data-a="pass">不買</button></div>`;
+        } else {
+          const short = c.down - cash;
+          const loan = Math.ceil(Math.max(0, short) / D.BANK_UNIT) * D.BANK_UNIT;
+          h += `<p class="small" style="margin:0;color:var(--muted)">你的現金 ${fmt(cash)}・每月現金流 ${fmt(E.cashflow(p))}</p><div class="btns">` +
+            (short <= 0 ? `<button class="pri" data-a="buy">買下（付 ${fmt(c.down)}）</button>`
+              : p.ring === 'inner' ? `<button class="pri" data-a="loanBuy" data-l="${loan}">借 ${fmt(loan)} 再買<br><span class="small">每月利息 +${fmt(loan / D.BANK_UNIT * D.BANK_RATE)}</span></button>` : '') +
+            `<button class="bad" data-a="pass">不買</button></div>`;
+        }
+        break;
+      }
+      case 'charity':
+        h += `<h3>公益</h3><p style="margin:0">捐出總收入的 10%（${fmt(T.amount)}），接下來 3 回合可以選擇擲 2 顆骰子，走得更快。</p>
+          <div class="btns"><button class="pri" data-a="yes" data-t="charity" ${T.amount > cash ? 'disabled' : ''}>捐 ${fmt(T.amount)}</button><button class="bad" data-a="no" data-t="charity">這次不要</button></div>`;
+        break;
+      case 'learn':
+        h += `<h3>${esc(t.learnName)}</h3><p style="margin:0">付 ${fmt(T.amount)} 學費，下次抽投資卡可以看 2 張選 1 張。</p>
+          <div class="btns"><button class="pri" data-a="yes" data-t="learn" ${T.amount > cash ? 'disabled' : ''}>報名</button><button class="bad" data-a="no" data-t="learn">不用</button></div>`;
+        break;
+      case 'obiz': {
+        const b = t.outerBiz[T.biz];
+        h += bizCardHTML(b, T.biz) + `<div class="btns"><button class="pri" data-a="yes" data-t="obuy" ${b.down > cash ? 'disabled' : ''}>${b.roll ? '投資並擲骰' : '買下'}（${fmt(b.down)}）</button><button class="bad" data-a="no" data-t="obuy">不買</button></div>`;
+        break;
+      }
+      case 'odream': {
+        const cost = E.dreamCost(st, p);
+        h += `<h3>你的夢想：${esc(t.dreams[p.dream].name)}</h3><p style="margin:0">現在要 ${fmt(cost)}，你有 ${fmt(cash)}。</p>
+          <div class="btns"><button class="pri" data-a="yes" data-t="odream" ${cost > cash ? 'disabled' : ''}>買下夢想，獲勝！</button><button class="bad" data-a="no" data-t="odream">還不要</button></div>`;
+        break;
+      }
+      case 'ocharity':
+        h += `<h3>公益基金</h3><p style="margin:0">捐出 ${fmt(T.amount)} 成立基金，接下來 3 回合可以擲 1–3 顆骰子，自己決定速度。</p>
+          <div class="btns"><button class="pri" data-a="yes" data-t="ocharity" ${T.amount > cash ? 'disabled' : ''}>成立基金</button><button class="bad" data-a="no" data-t="ocharity">不要</button></div>`;
+        break;
+      case 'post':
+        if (T.card) h += cardHTML(T.card);
+        if (T.biz != null && T.square === 'BIZ') h += bizCardHTML(t.outerBiz[T.biz], T.biz);
+        h += `<p class="small" style="margin:0;color:var(--muted)">結束前可以到「交易所」買賣投資，或在「我的財報」借錢、還債。</p>
+          <div class="btns"><button class="pri" data-a="end">結束這回合</button></div>`;
+        break;
+    }
+  }
+  // 任何人：持有的資產可以賣給這張卡
+  if (p && !p.out) {
+    const list = E.sellable(st, p);
+    if (list.length) {
+      h += `<div class="sellbox"><b>你可以賣出</b>` + list.map(a => {
+        const v = E.salePrice(T.card, a);
+        return `<div class="sellrow"><span>${esc(a.name)}<br><span class="small" style="color:var(--muted)">扣掉貸款拿回 ${fmt(v)}（當初頭期款 ${fmt(a.down)}）</span></span><button class="ok" data-a="sell" data-id="${a.aid}" style="flex:0 0 auto">賣出</button></div>`;
+      }).join('') + '</div>';
+    }
+  }
+  return `<div class="act">${h}</div>`;
+}
+
+// ---------- 右側分頁 ----------
+function meHTML() {
+  const p = meP();
+  if (!p) return '<div class="sheet"><p>你在觀戰。</p></div>';
+  const mine = st.turn.pid === me() && st.status === 'playing' && st.turn.phase !== 'dream';
+  const t = th();
+  if (p.ring === 'outer') {
+    const pr = Math.min(1, (p.freeIncome - p.freeStart) / (p.freeGoal - p.freeStart));
+    return `<div class="sheet">
+      <div><h4>自由大道進度</h4><div class="prog"><i style="width:${pr * 100}%"></i></div>
+      <p class="small" style="margin:4px 0 0">自由收入 ${fmt(p.freeIncome)} ／ 目標 ${fmt(p.freeGoal)}</p></div>
+      <div class="kv"><div><small>現金</small><b>${fmt(p.cash)}</b></div><div><small>每回合自由收入</small><b class="up">+${fmt(p.freeIncome)}</b></div>
+      <div><small>投資市值</small><b>${fmt(E.mValue(st, p))}</b></div></div>
+      ${p.dream != null ? `<div><h4>我的夢想</h4><b>${esc(t.dreams[p.dream].name)}</b>：現在要 ${fmt(E.dreamCost(st, p))}${p.dreamMarks ? `（被踩了 ${p.dreamMarks} 次，變貴了）` : ''}</div>` : ''}
+    </div>`;
+  }
+  const pv = E.passive(p), te = E.totalExp(p), cf = E.cashflow(p);
+  const rows = (arr) => arr.filter(r => r).map(([k, v, x]) => `<tr><td>${k}</td><td class="r">${v}</td>${x !== undefined ? `<td class="r">${x}</td>` : ''}</tr>`).join('');
+  const assetRows = p.assets.map(a => [esc(a.name), `+${fmt(a.cf)}`]);
+  if (p.mdiv) assetRows.push(['交易所配息', `+${fmt(p.mdiv)}`]);
+  const debtRows = Object.entries(p.debts).filter(([, v]) => v > 0).map(([k, v]) => [
+    D.DEBT_LABELS[k], fmt(v), mine ? `<button data-a="repay" data-k="${k}" ${v > p.cash ? 'disabled' : ''}>還清</button>` : '']);
+  return `<div class="sheet">
+    <div><h4>跳出打卡圈的進度</h4><div class="prog"><i style="width:${Math.min(100, pv / te * 100)}%"></i></div>
+    <p class="small" style="margin:4px 0 0">被動收入 <b>${fmt(pv)}</b> ／ 總支出 <b>${fmt(te)}</b>：被動收入超過支出就能進入自由大道</p></div>
+    <div class="kv"><div><small>現金</small><b>${fmt(p.cash)}</b></div><div><small>每月現金流</small><b class="${cf >= 0 ? 'up' : 'down'}">${cf >= 0 ? '+' : ''}${fmt(cf)}</b></div>
+    <div><small>職業</small><b>${esc(p.profName)}</b></div><div><small>投資市值</small><b>${fmt(E.mValue(st, p))}</b></div></div>
+    ${p.jobless ? `<p style="margin:0;color:#b0003a">失業中，還有 ${p.jobless} 個月沒有薪水</p>` : ''}
+    <div><h4>收入</h4><table>${rows([['薪水', fmt(E.salaryNow(p))], ...assetRows])}<tr><td><b>總收入</b></td><td class="r"><b>${fmt(E.totalIncome(p))}</b></td></tr></table></div>
+    <div><h4>支出</h4><table>${rows([
+      ...Object.entries(p.exp).filter(([, v]) => v > 0).map(([k, v]) => [k === 'housing' ? (p.rent ? '房租' : '房貸') : D.EXP_LABELS[k], fmt(v)]),
+      p.children ? [`小孩 ${p.children} 位`, fmt(E.childExp(p))] : null,
+      p.bankLoan ? ['銀行利息', fmt(E.bankPay(p))] : null])}<tr><td><b>總支出</b></td><td class="r"><b>${fmt(te)}</b></td></tr></table></div>
+    <div><h4>負債</h4><table>${rows(debtRows) || '<tr><td>沒有負債</td></tr>'}
+      ${p.bankLoan ? `<tr><td>銀行借款</td><td class="r">${fmt(p.bankLoan)}</td><td></td></tr>` : ''}</table></div>
+    ${mine ? `<div><h4>銀行（1 萬為單位，每月利息 ${D.BANK_RATE} 元）</h4><div class="row"><input id="loanAmt" inputmode="numeric" placeholder="金額，例如 50000" style="flex:1 1 140px">
+      <button data-a="borrow" style="flex:0 0 auto">借錢</button><button data-a="repayBank" style="flex:0 0 auto" ${p.bankLoan ? '' : 'disabled'}>還款</button></div></div>` : ''}
+  </div>`;
+}
+
+function marketHTML() {
+  const m = st.market;
+  if (!m) return '<div class="sheet">沒有行情資料</div>';
+  const p = meP();
+  const mine = p && st.turn.pid === me() && st.status === 'playing' && st.turn.phase !== 'dream';
+  const L = m.last;
+  const news = L && L.news && L.news.length ? L.news.map(n => n.link
+    ? `<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}<br><small>${esc(n.src)}</small></a>`
+    : `<a>${esc(n.title)}</a>`).join('') : '<p class="small" style="margin:0;color:var(--muted)">這天沒有抓到相關頭條。</p>';
+  const rows = Object.entries(m.assets).map(([k, a]) => {
+    const held = p && p.inv && p.inv[k] ? p.inv[k] * a.price : 0;
+    return `<tr><td>${esc(a.name)}${a.yield ? `<br><span class="small" style="color:var(--muted)">年配息 ${Math.round(a.yield * 1000) / 10}%</span>` : ''}</td>
+      <td class="r">${fmt(a.price)}<br><span class="small ${a.last > 0 ? 'up' : a.last < 0 ? 'down' : ''}">${pct(a.last)}</span></td>
+      <td class="r">${held ? fmt(held) : '－'}</td>
+      ${mine ? `<td class="r"><button data-a="mbuy" data-k="${k}">買</button> <button class="bad" data-a="msell" data-k="${k}" ${held ? '' : 'disabled'}>賣</button></td>` : ''}</tr>`;
+  }).join('');
+  return `<div class="sheet">
+    <div><h4>市場快報 ${L && L.date ? `・${esc(L.date)} 真實行情` : m.real ? '' : '・模擬行情'}</h4><div class="news">${L ? news : '<p class="small" style="margin:0">遊戲開始後第一回合會播放最新一天的行情。</p>'}</div></div>
+    ${mine ? `<div class="row"><input id="mAmt" inputmode="numeric" placeholder="金額" value="10000" style="flex:1 1 120px">
+      <button class="bad" data-a="mamt" data-v="10000" style="flex:0 0 auto">1 萬</button><button class="bad" data-a="mamt" data-v="50000" style="flex:0 0 auto">5 萬</button><button class="bad" data-a="mamt" data-v="all" style="flex:0 0 auto">全部</button></div>
+      <p class="small" style="margin:0;color:var(--muted)">現金 ${fmt(p.cash)}。按「賣」會賣出上面填的金額；填「全部」就整筆賣掉。</p>`
+      : '<p class="small" style="margin:0;color:var(--muted)">輪到你的回合才能買賣。</p>'}
+    <table class="mk"><tr><th>標的</th><th class="r">價格／漲跌</th><th class="r">我的持有</th>${mine ? '<th></th>' : ''}</tr>${rows}</table>
+    <p class="small" style="margin:0;color:var(--muted)">漲跌是真實收盤 × ${D.MARKET_AMP}（一回合代表一個月）。資料更新：${esc(m.updated || '－')}。新聞連結開在新分頁。</p>
+  </div>`;
+}
+
+function playersHTML() {
+  return `<div class="sheet">${E.ranking(st).map(p => {
+    const on = p.bot || room.online.has(p.id);
+    const pr = p.ring === 'outer' ? Math.min(1, (p.freeIncome - p.freeStart) / (p.freeGoal - p.freeStart)) : E.progress(p);
+    return `<div style="display:grid;gap:4px" class="${on ? '' : 'off'}">
+      <div class="row" style="flex-wrap:nowrap"><span class="dot" style="background:${p.color};flex:none"></span><b style="flex:1">${esc(p.name)}${p.id === me() ? '（你）' : ''}</b>
+      <span class="tag" style="flex:none">${p.out ? '出局' : p.ring === 'outer' ? '自由大道' : esc(p.profName || '')}</span></div>
+      <div class="prog" style="height:10px"><i style="width:${pr * 100}%;${p.ring === 'outer' ? 'background:#ff6fb5' : ''}"></i></div>
+      <span class="small" style="color:var(--muted)">現金 ${fmt(p.cash)}・${p.ring === 'outer' ? `自由收入 ${fmt(p.freeIncome)}／${fmt(p.freeGoal)}` : `被動收入 ${fmt(E.passive(p))}／支出 ${fmt(E.totalExp(p))}`}${on ? '' : '・離線（AI 代打）'}</span></div>`;
+  }).join('')}</div>`;
+}
+function logHTML() { return `<div class="sheet"><div class="logl">${st.log.slice().reverse().map(m => `<div>${esc(m)}</div>`).join('')}</div></div>`; }
+
+function gameHTML() {
+  const p = meP();
+  if (!ringView) ringView = p ? p.ring : E.cur(st).ring;
+  const anyOuter = st.seats.some(id => st.players[id].ring === 'outer');
+  const L = st.market && st.market.last;
+  const head = L && L.news && L.news[0] ? L.news[0].title : L ? Object.entries(L.moves).slice(0, 3).map(([k, v]) => `${st.market.assets[k].name} ${pct(v)}`).join('、') : '等待第一回合開盤';
+  const tabs = [['me', '我的財報'], ['mk', '交易所'], ['pl', '玩家'], ['log', '紀錄']];
+  const body = { me: meHTML, mk: marketHTML, pl: playersHTML, log: logHTML }[tab]();
+  return `<div class="top"><div class="topin"><b>自由之路</b><span class="small muted">${room.local ? '單機' : '房間 ' + esc(st.code)}</span><span class="sp"></span>
+    <span class="timer" id="timer"></span><button class="ghost" data-a="menu" style="min-height:36px;padding:4px 12px">選單</button></div><div class="tbar" id="tbar" style="width:0"></div></div>
+  <div class="ticker" data-a="tabmk"><span class="lab">${L && L.date ? esc(L.date.slice(5).replace('-', '/')) : '快報'}</span><span class="hd">${esc(head)}</span></div>
+  <div class="gmain"><section>
+    ${anyOuter ? `<div class="ringsw"><button class="${ringView === 'inner' ? 'on' : ''}" data-a="ring" data-r="inner">打卡圈</button><button class="${ringView === 'outer' ? 'on' : ''}" data-a="ring" data-r="outer">自由大道</button></div>` : ''}
+    ${boardHTML(ringView)}${actHTML()}</section>
+    <section class="side"><div class="tabs">${tabs.map(([k, n]) => `<button class="${tab === k ? 'on' : ''}" data-a="tab" data-t="${k}">${n}</button>`).join('')}</div>${body}</section></div>`;
+}
+
+let overShown = false;
+function overModal() {
+  if (overShown) return;
+  overShown = true;
+  const w = st.players[st.winner];
+  const why = { dream: '買下了自己的夢想', income: '自由收入達標，財務自由', time: '時間到，財務進度最高', last: '撐到最後' }[st.reason] || '';
+  modal(`<div class="win"><p class="small" style="margin:0;color:var(--muted)">遊戲結束</p><div class="big">${w ? esc(w.name) + ' 獲勝' : '平手'}</div><p style="margin:4px 0 0">${why}</p></div>
+    ${playersHTML()}
+    <div class="btns row">${me() === st.host ? '<button class="pri" data-a="restart">再玩一局</button>' : ''}<button data-a="home">回首頁</button><button class="bad" data-a="close">看棋盤</button></div>`);
+}
+
+// ---------- 計時 ----------
+function tick() {
+  const el = $('timer'), bar = $('tbar');
+  if (!el || !st || st.status !== 'playing' || !room) return;
+  const left = Math.max(0, Math.ceil((st.turn.deadline - room.now()) / 1000));
+  const total = st.settings.turnSec;
+  const mine = st.turn.pid === me();
+  el.textContent = (mine ? '你剩 ' : '') + left + ' 秒';
+  bar.style.width = Math.min(100, left / total * 100) + '%';
+  bar.classList.toggle('warn', left <= 10);
+}
+setInterval(tick, 250);
+
+// ---------- 事件 ----------
+const amount = (id, fallback) => { const v = ($(id) && $(id).value || '').replace(/[,\s]/g, ''); return v === 'all' || v === '全部' ? 'all' : (+v || fallback || 0); };
+
+const handlers = {
+  async create() {
+    const name = $('nm').value.trim(); if (!name) return toast('先輸入暱稱');
+    LS.set('fr_name', name);
+    try { const code = await createRoom(name, market); history.replaceState(null, '', `?room=${code}`); await enterRoom(await FirebaseRoom.open(code, name)); }
+    catch (e) { toast(e.message || '建立失敗'); }
+  },
+  async join() {
+    const name = $('nm').value.trim(); if (!name) return toast('先輸入暱稱');
+    const code = $('code').value.trim().toUpperCase(); if (code.length !== 4) return toast('房間代碼是 4 碼');
+    LS.set('fr_name', name);
+    try { history.replaceState(null, '', `?room=${code}`); await enterRoom(await FirebaseRoom.open(code, name)); }
+    catch (e) { toast(e.message || '加入失敗'); }
+  },
+  solo() {
+    const name = ($('nm').value.trim() || '我').slice(0, 10);
+    LS.set('fr_name', name);
+    enterRoom(new LocalRoom('me', name, null));
+  },
+  rules() { modal(rulesHTML()); },
+  close() { closeModal(); },
+  copy() { navigator.clipboard.writeText(shareURL()).then(() => toast('已複製邀請連結'), () => toast(shareURL())); },
+  addBot() { act({ type: 'addBot' }); },
+  kick(el) { act({ type: 'kick', pid: el.dataset.id }); },
+  set() { act({ type: 'settings', theme: $('sTheme').value, turnSec: +$('sTurn').value, maxMin: +$('sMax').value }); },
+  start() { act({ type: 'start', market: room.local ? market : undefined }); },
+  leave() { handlers.home(); },
+  home() {
+    if (room) { try { if (st && st.status === 'lobby') room.act({ type: 'leave' }).catch(() => {}); } catch {} room.close(); }
+    room = null; st = null; closeModal(); overShown = false; history.replaceState(null, '', location.pathname); render();
+  },
+  result() { overShown = false; overModal(); },
+  restart() { closeModal(); overShown = false; act({ type: 'restart' }); },
+  menu() {
+    modal(`<h2>選單</h2><button data-a="rules">怎麼玩</button>${room.local ? '' : '<button data-a="copy">複製邀請連結</button>'}<button class="bad" data-a="home">離開遊戲</button><button class="pri" data-a="close">回到遊戲</button>`);
+  },
+  tab(el) { tab = el.dataset.t; render(); },
+  tabmk() { tab = 'mk'; render(); },
+  ring(el) { ringView = el.dataset.r; render(); },
+  dream(el) { act({ type: 'dream', d: +el.dataset.i }); },
+  roll(el) { act({ type: 'roll', n: +el.dataset.n }); },
+  deal(el) { act({ type: 'chooseDeal', size: el.dataset.s }); },
+  pick(el) { act({ type: 'pick', i: +el.dataset.i }); },
+  buy() { act({ type: 'buy' }); },
+  loanBuy(el) { act({ type: 'borrow', amt: +el.dataset.l }, { type: 'buy' }); },
+  dipBuy() { act({ type: 'buy', qty: amount('dipAmt') }); },
+  pass() { act({ type: 'pass' }); },
+  yes(el) { act({ type: el.dataset.t === 'obuy' ? 'obuy' : el.dataset.t, yes: true }); },
+  no(el) { act({ type: el.dataset.t === 'obuy' ? 'obuy' : el.dataset.t, yes: false }); },
+  end() { act({ type: 'end' }); },
+  sell(el) { act({ type: 'sell', aid: +el.dataset.id }); },
+  repay(el) { act({ type: 'repay', kind: el.dataset.k }); },
+  borrow() { const v = amount('loanAmt'); if (!v || v === 'all') return toast('輸入要借的金額'); act({ type: 'borrow', amt: v }); },
+  repayBank() { let v = amount('loanAmt'); const p = meP(); if (v === 'all' || !v) v = Math.min(p.bankLoan, Math.floor(p.cash / D.BANK_UNIT) * D.BANK_UNIT); act({ type: 'repay', kind: 'bank', amt: v }); },
+  mamt(el) { $('mAmt').value = el.dataset.v === 'all' ? '全部' : el.dataset.v; },
+  mbuy(el) { let v = amount('mAmt', 10000); if (v === 'all') v = Math.floor(meP().cash); act({ type: 'mbuy', k: el.dataset.k, amt: v }); },
+  msell(el) { act({ type: 'msell', k: el.dataset.k, amt: amount('mAmt', 'all') }); },
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]');
+  if (!el || el.tagName === 'SELECT') return;
+  if (el.tagName === 'A') return;
+  const h = handlers[el.dataset.a];
+  if (h) { e.preventDefault(); h(el); }
+});
+document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.a === 'set') handlers.set(); });
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+// ---------- 啟動 ----------
+(async function boot() {
+  const saved = (() => { try { return JSON.parse(localStorage.getItem('fr_local') || 'null'); } catch { return null; } })();
+  const code = params.get('room');
+  if (code && hasFirebase() && LS.get('fr_name', '')) {
+    try { await enterRoom(await FirebaseRoom.open(code, LS.get('fr_name', ''))); return; } catch (e) { toast(e.message); }
+  } else if (!code && saved && saved.status === 'playing') {
+    enterRoom(new LocalRoom('me', saved.players.me ? saved.players.me.name : '我', saved));
+    return;
+  }
+  render();
+})();

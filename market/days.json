@@ -1,0 +1,815 @@
+{
+ "updated": "2026-12-19 23:39",
+ "fx": 33.071,
+ "assets": {
+  "TSMC": {
+   "name": "台積電",
+   "yahoo": "2330.TW",
+   "price": 2125.0,
+   "yield": 0.012
+  },
+  "E50": {
+   "name": "台灣50 ETF",
+   "yahoo": "0050.TW",
+   "price": 90.0,
+   "yield": 0.025
+  },
+  "E56": {
+   "name": "高股息 ETF",
+   "yahoo": "0056.TW",
+   "price": 44.97,
+   "yield": 0.07
+  },
+  "SPX": {
+   "name": "美股大盤 ETF",
+   "yahoo": "VOO",
+   "price": 22180.72,
+   "yield": 0.013
+  },
+  "BTC": {
+   "name": "比特幣",
+   "yahoo": "BTC-USD",
+   "price": 1566904.59,
+   "yield": 0.0
+  },
+  "ETH": {
+   "name": "以太幣",
+   "yahoo": "ETH-USD",
+   "price": 51742.55,
+   "yield": 0.0
+  },
+  "GOLD": {
+   "name": "黃金",
+   "yahoo": "GC=F",
+   "price": 121631.82,
+   "yield": 0.0
+  },
+  "BOND": {
+   "name": "美國長天期公債 ETF",
+   "yahoo": "TLT",
+   "price": 2656.92,
+   "yield": 0.042
+  }
+ },
+ "days": [
+  {
+   "date": "2026-11-23",
+   "moves": {
+    "TSMC": 1.5,
+    "E50": 3.02,
+    "E56": 2.46,
+    "SPX": 4.46,
+    "BTC": 4.1,
+    "ETH": 5.52,
+    "GOLD": 3.87,
+    "BOND": 0.29
+   },
+   "news": [
+    {
+     "title": "【吳芳銘觀點】美債倒戈、美股崩跌與AI泡沫：美國聯準會陷入2018年式政策困局| 名家觀點",
+     "src": "太報 TaiSounds",
+     "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1lS2QtZnRwUXdqTkFkczZVeDJ6SHlZZFRndTl6eDRvRmt4OHgzdXVVSjFva2lIZHZpLXhsN0N2aGZJYnFIM3l2T2JqRXljVFllREhFU0U3MUVuZFVv?oc=5",
+     "tags": [
+      "SPX",
+      "BOND"
+     ]
+    },
+    {
+     "title": "都是股市害的？　黃金價格跌破一年新低 | 財經 | CTWANT",
+     "src": "CTWANT",
+     "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBxYnhHNXE2N3pFQ2VjNzlhVHZ2Q1luTDRIOE0tdFhhRHlUVHF2THNyV2lJY3YzcTBvYTQzS2IzcFBWWTFsV0JGSkVIaW13Z1nSAVRBVV95cUxPWGxudVROczY5NHExZjZqR2Z4Q0oyMW5kYzNrMXV1eWJ2WDhQNW9fZGl1WFAtWW45d1dSLURHVGtucFBLNENlcjRqc2pxcVg5M0JEU2E?oc=5",
+     "tags": [
+      "GOLD"
+     ]
+    },
+    {
+     "title": "台股崩跌 金管會11/23起祭全面平盤下禁空令5措施 | 證券",
+     "src": "中央社 CNA",
+     "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE9pbjI3aTlfXzIwbDFCek9lMGU5Rllfbm1ISDVQRmZFVDBCRmR5QmlsVzZPbW1kOVhESmJIc2tXUktLTzY1bVFPTFQzU1JYRTZWQlpuUWZ6Vmd5V09oZVE?oc=5",
+     "tags": [
+      "E50"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-11-24",
+   "moves": {
+    "TSMC": 9.85,
+    "E50": 10.0,
+    "E56": 10.0,
+    "SPX": -0.48,
+    "BTC": -2.39,
+    "ETH": -1.82,
+    "GOLD": -2.45,
+    "BOND": -0.24
+   },
+   "news": [
+    {
+     "title": "台股史上第1！台積電領622家飆漲停 指數收漲3310點",
+     "src": "自由財經",
+     "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBMb1pCRmtYR3BaaGtyNzVsSGw1OFdjcHJxN2k0ZlJtOEltUGtrNHZLNmRTbzdhbTRZM0RCNmpmOEktWGx4NGhBS0Y5R3FWQUc3RjZyVFNOVXhFYUVjd0ZV0gFkQVVfeXFMT3J6NmdZNzdBS2ZVXzR2YVlyQ1RMVHZsYVAyUEI5aGREcVJlTjYtOElvSVlEb29iU2NRUWZ6OFpzU2ZzdGNEdDFRUVZZZmtnQV8xV3loT2laNDRtUUxKYnc3TVJkTA?oc=5",
+     "tags": [
+      "TSMC",
+      "E50"
+     ]
+    },
+    {
+     "title": "台積電1天市值狂增5.2兆 專家曝「反彈行情有幾天、利多何時消退」",
+     "src": "自由財經",
+     "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9kWUE1MHk5QnVXSnlhWTZPR1ZhSFRZRU1fSC12aGlaRUR1MzFIcXd5LWsxUHRTZ0s2RjJvb2dtVWlMb1g4QzBwMDNYWTFRcVNZekU2Njduc1B5TVBaSXRr0gFkQVVfeXFMTXlPMkEzc2hTYUtrWHRIX1gySHJ5YlNNQkZ1NW8zcnFwcTg4dm40b0pIVmx2cHk0YUZVaUQ1eG9fV0I2M1R6SUpWTTQ5X2M3T05mV1gxTGVmcWtiQ0YtX3hITTN4cQ?oc=5",
+     "tags": [
+      "TSMC"
+     ]
+    },
+    {
+     "title": "今日黃金價格分析｜今日外匯黃金分析｜今日 XAU/USD 分析－2026年11月25日",
+     "src": "Mitrade",
+     "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPSEhrb1VwVmg4V1UxSy05dkJobGxjb2lyMnN2ZFhieFhXOFhOVUJBRlZpZHViZlB4UThtM0JsWF9lZmUySF8weHJKY2tJUVp0TEo5aHVJb2s5ZnE2X3FJYXVRaU1YcDRxTHdDTUhqNGZDZG1CdU9CVnhoVldXeFFvekZDM3U5SzR0S19ja1lCX2xaODhhUVhz?oc=5",
+     "tags": [
+      "GOLD"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-11-25",
+   "moves": {
+    "TSMC": -3.59,
+    "E50": -5.64,
+    "E56": -8.57,
+    "SPX": -0.28,
+    "BTC": 1.06,
+    "ETH": 0.78,
+    "GOLD": -0.73,
+    "BOND": 0.92
+   },
+   "news": [
+    {
+     "title": "美擬擴大關稅衝擊市場 以太幣摜破1700美元創波段新低",
+     "src": "理財周刊",
+     "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5kTGhkV1hFY2RXcUhJbjFRZUZfQUk2S25DUjV0Mld0NUw4d0FUNlB0MXZDQzR0V2xjLU1kdjdocEREcVotWDIyYldmeGdzV08zNTB3U0d5eXFVak4zclhZREltb3FkaFlCYUN1QjFHMA?oc=5",
+     "tags": [
+      "ETH"
+     ]
+    },
+    {
+     "title": "黃金價格跌破3500美元！抄底時刻來臨？分析師這樣說",
+     "src": "Mitrade",
+     "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE9QQ29vSi1yVG9CQkZSTW9PQ3JXT2REMTNqY1cwMmxTY2VySS1oZF9FeTI3VlpQM21qdk1leXlWTFZldno0RVRwRW9OMTNNX1ZvSEk5MW44RlBVc1luU3Fucm16V0Y4Ym1WRlBfejBjajdTTUhxVnhadW1B?oc=5",
+     "tags": [
+      "GOLD"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-11-26",
+   "moves": {
+    "TSMC": -0.23,
+    "E50": 2.82,
+    "E56": 4.01,
+    "SPX": 0.0,
+    "BTC": 0.19,
+    "ETH": -0.18,
+    "GOLD": 0.0,
+    "BOND": 0.0
+   },
+   "news": [
+    {
+     "title": "【今日要聞】比特幣收復6萬美元關口，黃金價格上演「V型」反彈",
+     "src": "Mitrade",
+     "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTFB5U21VUlZxckNHaEpLVnFsZk1HNXNDamctMWhMWktocElNamFBeXc0MGlqVXNzRkY0MUFjUWYwN1FsRUNqTXJTNEFCWjd3ZVIza2hrOVF0UlptOHNkaFJ6bTZYX1VySjVYV2MwYl9SMTh0NUREV3Fr?oc=5",
+     "tags": [
+      "BTC",
+      "GOLD"
+     ]
+    },
+    {
+     "title": "黃金遭夾殺走跌！川普關稅＋Fed利率衝擊 金價今年血崩36％",
+     "src": "TVBS新聞",
+     "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBoU01OZGpGSVotMVlLanpEVEJiOU5VcnRYNFRPUl9xRDlIQmd2U1llSm0wVmliUnNnMWdMQVNQRV94TDM3ZmhNUTN3X1RESkk?oc=5",
+     "tags": [
+      "GOLD",
+      "BOND"
+     ]
+    },
+    {
+     "title": "黃金在15個月低位附近企穩，聯準會加息預期抵銷科技股漲勢",
+     "src": "Yahoo 財經",
+     "link": "https://news.google.com/rss/articles/CBMijgNBVV95cUxORjVyblF5ZkJzczI0d2J2ZnhnMkRIVGdiYmo5OUhURU1qVXM4Sk9vOVlrMVVzbUJWWjNRdzA5UTI2SlBWWVY0ZDRKTmVycE5sYWNTaFdVM2xuRGFDUElGVlA5UGQyTWJIcFAwZmk1NnVHYnBkeC1jcnM1ek16bmxnR01TbjFKVlU1YUJLUVJMUjBKMThScm1EOTMya19jLXpLRXlxQUxlOE1mWU1xdFVTUklaR1VKUGpjVXRyZEIwbW9aczVOQjlGLThwZk85NUlfSG1WaVJYbFBzT2EzalJuQTJhY3VPY01EMnhScDVWclRvNFNwVVhvcUpsdlhaME1tbjRfdW9kWExOV1BoSnBtS2hyZXdtRWtXYXdQcGpoZ2Q1Q3RnM0d1WkxFQmpPSm52YWhoa29ma1k5TVNwTUpEWkhZWExqMlJhNUVWNlIzZ05oazFTWmxRNlJvNmVEaEM4WXE5MDdvdVR0Y3FWVEVKcnV1OEp2YkQtREtlVFVjUkJJQnUtbloxamh0VFVYdw?oc=5",
+     "tags": [
+      "GOLD",
+      "BOND"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-11-27",
+   "moves": {
+    "TSMC": 1.63,
+    "E50": -0.48,
+    "E56": -1.09,
+    "SPX": 1.66,
+    "BTC": -1.04,
+    "ETH": -1.58,
+    "GOLD": 2.94,
+    "BOND": -1.18
+   },
+   "news": [
+    {
+     "title": "黃金反彈站回3600美元大關！ 專家曝「3關鍵」看能否真正復甦",
+     "src": "TVBS新聞",
+     "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBHeURQUVBvUUtxUFg3X1dpVmFVZmxncEJvUTVsakcxZEtRWTMyQXhiN1VSdDJ0elQxQWpiVHBqWkc2NTNzcFRxdUxVUllXaXM?oc=5",
+     "tags": [
+      "GOLD"
+     ]
+    },
+    {
+     "title": "台積電擬在美布局第二座先進晶圓廠！美銀重申買進、目標價3260、隱含漲幅逾5成",
+     "src": "鉅亨網",
+     "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBlWVNoYjRPeC12eldqUGJHVlB0ODZwaWV1VUt4RUtDOXJnS0M4d3NtQ0pzMmxPREt1dGtndWUxbldJLXI0WHRSWXJ0QVQ1a1k?oc=5",
+     "tags": [
+      "TSMC"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "moves": {
+    "TSMC": 4.59,
+    "E50": 4.87,
+    "E56": 2.6,
+    "SPX": 0.46,
+    "BTC": -0.55,
+    "ETH": 0.12,
+    "GOLD": 0.72,
+    "BOND": 0.3
+   },
+   "news": [
+    {
+     "title": "高股息ETF年底換股潮來了！ 0056估「5進5出」",
+     "src": "台視新聞網",
+     "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE04M0s3RV9ZYkdVVFdXd0RCcUctMHg5a3l6RVE5U0ZGMm5WRUU0ckdTUWR4aTBTMWdqODBNVjR6TXpHcDlSQUR4R1ZySi1wSFRhYi1UcDM2UkxnMzFyWkNyaXJ6b0U?oc=5",
+     "tags": [
+      "E56"
+     ]
+    },
+    {
+     "title": "今日黃金價格分析｜今日外匯黃金分析｜今日 XAU/USD 分析－2026年12月1日",
+     "src": "Mitrade",
+     "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPWk9VTXlCZkYzRW5QNHFoekM2Y0lpZnU3QlRPMkVMWHc3U2J2eDR4eFp3bGIzYXpRc1FMY0hmT0ZELV9hT25leUxnVDFveDMzVW00MTdRa1dJQTJzOTlmNVRWMndqaTFyY3I3Yk5EWWFaV2IyVmk5eVMyUUItYjJuX1NRdlkwS3VRVWJrckh5ZlZJUUwyTzJfYjNYNHk?oc=5",
+     "tags": [
+      "GOLD"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-01",
+   "moves": {
+    "TSMC": 0.0,
+    "E50": 1.03,
+    "E56": 1.6,
+    "SPX": 0.96,
+    "BTC": 0.14,
+    "ETH": -0.09,
+    "GOLD": -1.04,
+    "BOND": -2.0
+   },
+   "news": [
+    {
+     "title": "金價還會跌？黃金價格又破3600美元、黃金存摺不到4千！底部到了？大佛李其展揭密「轉折訊號」",
+     "src": "今周刊",
+     "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOVjRwMWM4bmp0S016bXByWFlOcUtiN01IZEU5YVpWNnkzcC0zSGtkRzMwVWEtbk05RVVhMlpGdE0zNzBKeFhFbWJkbGJVZHlIdUVaNUVMaVBieENOOW9qNjQ4aXhpM2N6U1laYjJZN0xwMkY3aDVnVE5DS1RhcTgtdw?oc=5",
+     "tags": [
+      "GOLD"
+     ]
+    },
+    {
+     "title": "【今日要聞】 比特幣反彈，黃金價格爭奪3650關口，美國PMI數據將出爐",
+     "src": "Mitrade",
+     "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTE91TVRHbWF2QkliczdjX09lSktIcjRDOWtwak5lWVF1Z25CaldsWjg0LW9jU0xjSUZHcG9LcUpBM0FCR3NNN1pMMkdKS2JETGYzVkdUWU5ab1U0MWJ2NGRJYVUxOXd4YXdsTnBIdndlb0JCbVgyMklR?oc=5",
+     "tags": [
+      "BTC",
+      "GOLD"
+     ]
+    },
+    {
+     "title": "黃金跌破3,500美元能低接？ 黃蔭基：不如買台積電、目標價3,150元",
+     "src": "UDN",
+     "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE1oUjNmM01ZNGNsWFR0WHdYR3pFeUk1cGlrdkZzZGtTR0ZMTGF0ZFNaT1B5MG9pVmNHUUFVcUhPTV9IZk4tR0ktSlpVNU5YNFBJ0gFWQVVfeXFMTWpsMWllbW9QaVJqMzdITkhFaF9scmdKQl9qVE4zRkoxZVZPTzJlTWRabEtDaVZuOWl0U0hWYW5BdzFDOVN1Qk52ZGloSGl3a2JxVm8xd0E?oc=5",
+     "tags": [
+      "TSMC",
+      "GOLD"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "moves": {
+    "TSMC": 1.32,
+    "E50": -0.61,
+    "E56": -1.92,
+    "SPX": -0.02,
+    "BTC": -1.26,
+    "ETH": -1.0,
+    "GOLD": 1.43,
+    "BOND": -0.1
+   },
+   "news": [
+    {
+     "title": "今日黃金價格分析｜今日外匯黃金分析｜今日 XAU/USD 分析－2026年12月3日",
+     "src": "Mitrade",
+     "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNcDl0WDhmc0xTM25rVUFER3Q4eC1JUG9nSjE5cTluVUNGV0tEVnZEbjJsZlBlcGtCNDhkSnBFeENqNEZKcDVSVHlVR1hQMERNYmN2NlFHaEdxNnFUUDZmNHV3SEV4V0xXZWc3SHU3UHlsc19vaTZNdTB1bjNiNWtldFRnMVA4SjJjY0NlMU9pTHg1RzlTcW1VMQ?oc=5",
+     "tags": [
+      "GOLD"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-03",
+   "moves": {
+    "TSMC": 0.22,
+    "E50": 1.95,
+    "E56": 2.02,
+    "SPX": 0.05,
+    "BTC": -10.37,
+    "ETH": -2.07,
+    "GOLD": 2.48,
+    "BOND": 0.09
+   },
+   "news": [
+    {
+     "title": "〈美股盤後〉比特幣暴跌 資安股狂飆 費半大漲3.9%重返萬點 道瓊終結七連紅",
+     "src": "AAstocks",
+     "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPbnVJeC1pcWJ5dVd0S0thN0FDbWpuMENPMmludExjeEdnRzZoSWF0SXVoU0IyaXQtQ1Q5RWxBbVFfT093bktoV21jeFJ0YkN4VHduUTQ1Mmh2b0ROMktNQ2Z1cHM3UjRkU1hnY19teXB3dFZFWXBHRWlvZkxaMVF6emZZWFlqMTYw?oc=5",
+     "tags": [
+      "SPX",
+      "BTC"
+     ]
+    },
+    {
+     "title": "黃金白銀價格落底反彈！「1貴金屬」單日狂飆7.9%最驚人，還能買嗎？專家曝「關鍵」 | 下班經濟學 | 財經",
+     "src": "風傳媒",
+     "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFAzbVBBRktwS0M4TkFKa3RHWXl0VHIwY0lHbktOdUxuV3A1bWs1cllrZkhtOWl5YTNLZHFUdU5ZSTk4LXdKSnFYdjhHeElaUQ?oc=5",
+     "tags": [
+      "GOLD"
+     ]
+    },
+    {
+     "title": "量子電腦威脅疑慮籠罩加密市場，以太幣跌向1,560美元；布特林提出防禦藍圖",
+     "src": "BigGo 財經",
+     "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTFBtalQ0aWEyOExiOHZOUVlNZTlGMU8xVUZEcEhySENtTTFuaTY4VzAxcWxRRWZQZzZGVFdOOFRXMnZmOGwzZzBkWkJzR3F1WGR0Z2lvM3hobWNGV0haalB6NE40Ul85NzFwc0xmaUdiS1FlZnhPaUhFREFB?oc=5",
+     "tags": [
+      "ETH"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "moves": {
+    "TSMC": -2.38,
+    "E50": -2.82,
+    "E56": -1.57,
+    "SPX": -1.49,
+    "BTC": -14.03,
+    "ETH": -12.33,
+    "GOLD": 0.33,
+    "BOND": 0.8
+   },
+   "news": [
+    {
+     "title": "AI破解加密貨幣弱點釀血洗！避險買盤湧 黃金穩守3720美元大關",
+     "src": "TVBS新聞",
+     "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBSY2pZdDBsOHRYcHdpb3J3ZkdLYktqMm14elowSjNrZk1fOEhJRWw5bm5UdVByWGJlc3RMWm5kUnNsX0tHQ3Z6WnB3VFVZMkU?oc=5",
+     "tags": [
+      "BTC",
+      "GOLD"
+     ]
+    },
+    {
+     "title": "盤中速報 - 以太幣大跌12.56%，報1,411.03美元",
+     "src": "TradingView",
+     "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE9WeE1KTzFvd1N0bjV1M1EwZDYtRHA0N0ZkZlFyUW1BejF6WFdSck45NjZ1Y1JsSi0tYmI5QjhDR1p5UkV6bkxLS3BTaG8wUDU0aS1Yc082cGxCX3lFcVBkT1hwZGk?oc=5",
+     "tags": [
+      "ETH"
+     ]
+    },
+    {
+     "title": "00983T 配息、成分股與特色全攻略：一文解鎖「台股＋美債」全年有息新配置！｜豐雲學堂2026 年 12 月",
+     "src": "永豐金證券",
+     "link": "https://news.google.com/rss/articles/CBMixgNBVV95cUxNTzh3SHdBaklNUjh2WEFGZ2REQ3dRWUQ4cFRlTk1qaUlJSkdBTVdKaURjck1nbndCOG5TYkh5OEplLVpLdF81VUI1MFdTYklaTUY1SDlGckZWTXl2VzRUVkFlV2wwWkpPY3JzbUVQWV9aUFQyZUcxaDlzQ0xlUlFiYmw2eHdxQWRscHlTYlMwbkJNMk1PS3cwSnk0elRSSXVPc3JhTG5LejFTT2NFN2tSSUs5WE5YYUhxWHJDNUxfRWhDbHRhTU80cmsxV0gxZkp3eWNtNXZPTlZNblliZTJzc09ady1lc2xXUDNSUlhxYlVjVVFxZU5vZ3VGcGVwVU9wekRnM3NPWnBkZHgxeW9iN3pkMnlYWDNTZlpTN3lONUNrVFNaam5BbmZEa3hEbHY5UW1uRkpqY1JYc0ZDejRXY2N0TENKcS1SVzNEaW9wRDZIWXdHRHV5TWVLTE5lSnZBdmpQZmFxRlVtaWFSNHkyRGpnSDVMWHBhT0JSY2JUYkdCZ1BCVzBQaF94c1REOTM3LUJWbWh4a2ZuNnVPQno0cU1mOEt5R0pBNVNoNUh0ZkpWcE5Ba0lpT1c0UTF5T294eWxaUEFn?oc=5",
+     "tags": [
+      "E50",
+      "BOND"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-07",
+   "moves": {
+    "TSMC": -5.31,
+    "E50": -4.93,
+    "E56": -3.42,
+    "SPX": -0.97,
+    "BTC": 4.51,
+    "ETH": 2.11,
+    "GOLD": 0.04,
+    "BOND": 0.15
+   },
+   "news": [
+    {
+     "title": "台積電亞利桑那廠僅佔產量10％ 美半導體供應仍依賴台灣",
+     "src": "自由財經",
+     "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5ScGZRZ3diY2VQajdqTDBnUUVlYTQ0ZWtQU21vMlZsbUhMZklZSTR2dFd6NmF3ZjVfUGpHUGRkeW9GUDlNTll5emJhMF8zNGRVc01yZnJZRlFGUmJ2eEVn0gFkQVVfeXFMTzJNX1o2WTlmT1hHNWs0QmtRaWF1ZGplVld2NnVhNWZHVVpfT3VIQ09QcHdOZENfaFNLNXIxVVdBLW41eHh2SmMwbnI0WDNYaEpGdVJZU0FBSTkwaEFYX0thOGpnUA?oc=5",
+     "tags": [
+      "TSMC"
+     ]
+    },
+    {
+     "title": "外資僅賣107億！台股暴跌2077點 內行人揭心酸關鍵",
+     "src": "Yahoo股市",
+     "link": "https://news.google.com/rss/articles/CBMivwJBVV95cUxPeGNNU196NXZuMmZ4Y09NMUdGVVVPZnVlTFhmWllrS1BLcm1MZExIYzh5RHFteHZTSk9JTDZrdngxQVBMckhQV2ZBdkgxQl9JWi1hckVLeTVwcEZoS0owYk9pVVhFNm5NOHp4OTBNdVhrcC1lT1lxb0ZKQmVXQVp5RVdIY3B1OWl3ZXMya0gwSk1IY3BhWWY1Nko4RHNhUVFLb0NuNTZNQlJqaVR2RVZPWktzLWpmTGNibV9wcE9EbnVmSUxQa2w4TWxMZXo4dzduNjVwSG1VSmpRUGpHU3ZMVDVBYkViUVg4SXVnUTFNLUNIWXZmTXNYUlNvX3lwUVJHMHNBOV9TeDlIUXJxdm5VYTlyWGI4c1Q1NEV2aHFnaldtdFpVOWpxZHZnRTgxREYzZGxkeGw0YVR3TVEyQVlz?oc=5",
+     "tags": [
+      "E50"
+     ]
+    },
+    {
+     "title": "恐慌指數已到歷史水平 比特幣崩盤是危還是機？",
+     "src": "Yahoo 財經",
+     "link": "https://news.google.com/rss/articles/CBMizwJBVV95cUxPQ01DeGpORDNJVGRtQm5SQ1JZUmxENV84ZmFJRHg3NkdmcGtLaE9fTU9QcVZkbnktOWl5ckszdkpMWkZha3Q0NVZncFpFLTJGejE4MU1YYTBQaThick5ueURVXzJ6bE9NUTlqX3BYb0p3OGhhN1d1eEdfREFWTHNFUVc5MmtocDZMSlM2aVlaXzBfTUdPcnZSbmx3VGFTNUMyazV0Y0p4VUFUNS1GQ0RCcHJWM2l2MklTb3hOejZLZ2YtdFlLYllTeVB6YjJEYlpBYUxSeHo2d05fNlZkRXJZZjRJRm9TelhwRkxoZlYxeVVuMEpSdEFfdEVnSUdrU3ZaNEdMdjBuQU9rVlU5SzJmb3NEVjVnYmJQUTgyMy0xVWJGU1RWZHhQWHdUVVRjc0Z0UkR4MW05bXBGdEs2cDNZTEJLeS03LWJzSGxjcy1Jbw?oc=5",
+     "tags": [
+      "BTC"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "moves": {
+    "TSMC": -0.47,
+    "E50": -0.38,
+    "E56": -0.15,
+    "SPX": 0.45,
+    "BTC": -0.22,
+    "ETH": -0.92,
+    "GOLD": 0.32,
+    "BOND": -0.31
+   },
+   "news": [
+    {
+     "title": "Bitmine逆勢加碼8,623枚以太幣 持幣達總供給4.99% 湯姆李：市場反應過度",
+     "src": "品傳媒",
+     "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1oR3JzR0lxekVuaWNRT3NCM2tRM3Z2NDNVSnFrTHgzWGpIaDhpMTJOZi13cFJTdktjWW5pRDlCZmgxSnNxN3hXUFdvSllEZnM?oc=5",
+     "tags": [
+      "ETH"
+     ]
+    },
+    {
+     "title": "張忠謀不認為台積電是「保台矽盾」！談海外設廠因台灣缺電 赴美實際成本全說了",
+     "src": "Yahoo股市",
+     "link": "https://news.google.com/rss/articles/CBMi9wNBVV95cUxNakJBaEc4Z3E0dWlFUGxrcDVVd1lhUmtxd1Fac2QwR3FhY2doaWVzRFA5WG1OR1B1T1g3THJBaU1LWWJLTjJXQ2tySnRNYThMaUlZQzlCT1lNU3U5dUtaYkZFWGRmQmNnVmFMWlItdVp6ZUp4RWdTSnRhMjQ0cVAxazhoaFhUQVR2QkZwelp5Zy1HY0I3QjJNYi1Zdno0WTJuTHNYeDlFam5RZXBFMkF6dm4wMVN0VmxkSDRJZ1poWDJoTnBVeUFFYTQ5Zk1wTUc4MFJfYkF3YXItc0Nkdm4yWGxqNnNTeFNrODBZTWFFR3FQdHpfWXFjazE1dEwwTlZTY2pwX0RpRUpFMVVBOUVtdWVDeDFiVlg0YVZsSENxaTVUU19qOG9hNkhmcmRMbVhIUVRwQm9OZlFUX19wTGpHc1RXRWlLNzRSWUNheGk1U1N5UGpvMFhPd3BlcmF6ODBCMU91bHFGUmtPZm5HZ3hTWjlBVXIxZFNyZ3JFMzVBd1VoZVZpeVc2UHUyd2pzWHlVUk43RGZOYmRiWUd0M0kzZFlwQWxfak1OZlFOSnlvWHVMZGhBVnl2RnlNaHpzRTIxQXZRaXNYVW5fb2RTeUdPMzdfUGdKMy1IMTgxVzg1N1ZCeGFhV1l3T1QtYlZSVHRReW1vcU9SQQ?oc=5",
+     "tags": [
+      "TSMC"
+     ]
+    },
+    {
+     "title": "美股收盘Neocloud、光模块/高速互联普跌，闪迪跌超11%",
+     "src": "TradingView",
+     "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1vN2hOcHBUVVdBOE5BTU9TVjgtNS1lcWlKR0ZMU0J3cTBXMlJqVUhZTFJyUHZLWEZOazJ3NmYzQTU2YUtDaGNRSEZqelo1SU4wT3N1ZjJHUVZiam9mV0RfMzZacEtVUQ?oc=5",
+     "tags": [
+      "SPX"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "moves": {
+    "TSMC": -0.47,
+    "E50": -0.93,
+    "E56": -0.54,
+    "SPX": 0.03,
+    "BTC": 6.6,
+    "ETH": 5.65,
+    "GOLD": 0.12,
+    "BOND": 0.86
+   },
+   "news": [
+    {
+     "title": "麥可・貝瑞：即使比特幣價格量子級暴跌仍稱其「可笑」",
+     "src": "Business Insider Tai",
+     "link": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE02Z0xGYTVRRVloaDVjamJka0djUUZGcjBwclZ5R1BPbDZ3T2RDb1dwaFduTkJfQWx1cVZCcXBaSXUwR1IyUW9qQUM2anNGUlBvTVpOa1pkWQ?oc=5",
+     "tags": [
+      "BTC"
+     ]
+    },
+    {
+     "title": "比特幣、以太幣走弱，門羅幣逆勢漲9.9%至331.50美元，但交易所下架陰影籠罩",
+     "src": "BigGo 財經",
+     "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTFAzSFNDS1JnekFyYklBLXdQU3FjSTVGUExIbU1xbDFuakdoai1MWmNIbGVfemdvNmx5V3JyWklfSmVWelBzaGpuVDBRaFFENFFyYXNVMEcwaEhLalRXTkIwNjhDV1h3OVUxUkpOX0NKeVZiT0NSanlKZUhn?oc=5",
+     "tags": [
+      "BTC",
+      "ETH"
+     ]
+    },
+    {
+     "title": "【Hot台股】技嘉爆量重挫8%持續破底...網憂「已經跌掉40%了」 分析師：大戶落跑中",
+     "src": "Yahoo股市",
+     "link": "https://news.google.com/rss/articles/CBMi5ANBVV95cUxPV2YwbVp4dkxPNWZENlBtZ2Qzbmp1MHVRVzJTM1NGekNLQTd4dnVpOWkzaWlEMThZVUw5ZzkwZlBJNjBRUzFLQzMtdnFnb0tzdjRuR0xnVDdiRFdjT1NoMG5rSFJvb2NjMHk1NmlKMlVBeXdrMU9Sc2pHN29PQ0lqMEVWVkhFWnoyeWcybVBXdnBlMjZJdGhkUnVpNGp0LTdYUUl0YmgyTEF3dndsaHo3Uk4xQnA4ZFpIV0gxTnRjazNMZEZUVm53UmJiZ2FoSThVeDhZRmJTNG52RGRnVDhQYnV2LUt4WGNFOV9XSWgxT2RfQmZlTnl5UTlKSk54ZTdOSS1BUXExYjVWbEczaE9Kejl4cjAwSlc5d3JWSjZKSlBRcWw4dG90M19yVjd3QVJkLXlOOUtyclV2YXhteVJuTHFUM0hlREhneUlYeGs4bFVZcTJ6YndhVkxtWnM4am5TRlZ3YkFoS1UyYkdxczhmR0Y3RjVEdlYyTC1lNWdsejZ3amZ4Y0tTQ3lqOTQ1cEJ2Mnd1ZlQ3SElRd2lJbUgwc1RZS2U2dEdOMUY0T2thbG93WFZRczlmeDRtNURsMFB5X1ZnTnVuZjV2MWk1eGswbGxJU3RsOFRYbXd4Q1ZyUkpaSjBE?oc=5",
+     "tags": [
+      "E50"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-10",
+   "moves": {
+    "TSMC": -0.47,
+    "E50": 0.72,
+    "E56": 1.28,
+    "SPX": -2.91,
+    "BTC": -7.03,
+    "ETH": -4.08,
+    "GOLD": -1.47,
+    "BOND": 0.59
+   },
+   "news": [
+    {
+     "title": "比特幣3天崩跌近27% 期貨爆發30億美元多頭斷頭潮",
+     "src": "Yahoo股市",
+     "link": "https://news.google.com/rss/articles/CBMixwJBVV95cUxPSXRqYTIxbE0wMHFobENjZ3lOaHN2OVBpb2ppYmxVTU44OWZlNkIydzRJdlloWkRNWmhySHpOck01VXZ3T1BVZ2l5Q2M5NEV2czgxb2NuSXBPTkZSSTZEU0N6ZFJfNHBLRGIxbGxKQTNINHdxU2toQXBSQ1p0dk5aOFNsZ2UteU9QNlo3YlV1VWlGM2R1dDdSTHVkdzN0Q2I0U1pQczBMcVl1ZWR1dC0tLUM4d3F1X293T1lWakl1dk1ZSXNJd1dfZGFGSDlmMlRSaG5yZjNMQUdHSTRjWjFNYWFrWTllSWo4M1dMV0xMaUFycWRSTVdGdXVHYWFVb3hFSkRweVdINXVjdFZIZTZsZHV3U2RRVDFwcFZJTFRqbFJzM2FERUc4N1FWQjRxTXI3SnQxejBObEZ0eEhKRWNyZ0hOMWtlMGc?oc=5",
+     "tags": [
+      "BTC"
+     ]
+    },
+    {
+     "title": "量子安全路線圖提振市場情緒，以太幣漲4%至1,479美元，1,600美元成關鍵關卡",
+     "src": "BigGo 財經",
+     "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE1DQTE0eVJMcXFidmN1cTF2ZUJRZkhzVXlxNmZQNmlZVFV4b1dfS21Uc2lVSUl1UWN4dzR2X1VUeVp2MTFxWFFmZEQxYVFoOGlud05SeW1UaXZEUFNQajBYZlNGOTA1ZEViUGF1LXk2YzJPdDFHb0lSR013?oc=5",
+     "tags": [
+      "ETH"
+     ]
+    },
+    {
+     "title": "正常開收盤不變…解答美股23小時交易的5個疑問",
+     "src": "財訊",
+     "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE1mWkJMbFg0cEo2dVF4OTdLbXQ1RUpvYnJLRHlOdFROSUZyaFRaeWdNTkFrSloxWGtOQThOMmM3bGdST0ZER3U4d1M0N0dsUWViZ2ttM3NwVFdFaXRTMThhdzJ0WE5jZFJLSjZ3RW9ZbzhKaFZmQ2lpYnBDMA?oc=5",
+     "tags": [
+      "SPX"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-11",
+   "moves": {
+    "TSMC": -4.74,
+    "E50": -5.43,
+    "E56": -3.93,
+    "SPX": 0.26,
+    "BTC": 0.11,
+    "ETH": 0.04,
+    "GOLD": -0.06,
+    "BOND": 0.28
+   },
+   "news": [
+    {
+     "title": "台股跌回3萬6！陳重銘嘆「法拉利都蒸發」曝明年3大訊息",
+     "src": "Yahoo股市",
+     "link": "https://news.google.com/rss/articles/CBMi3wJBVV95cUxNbDNkS1NmU3FRSE80LVNGY21tbTBJSkZKMGU3V2NkNDBkVk9TRFR2UzljcUpfTWNyUHhRYlpXck9kejNyRnBWVzJFdHlvVEdtTWVzTkpLNGMzTGRFR2tiSnlQbFpWRWROMEFYNWZVb0ZjMWMydTJFSkw4blRnY3p5dUtWeXYtNzlkWXVqN1VsRHd4SDNCZUdzeFFCckZHcGRaNzQ2OG9GRXF4OXFiT2lqbWQ5ZTdLX2pWVFpTX3pFTFp3U3JSd1B1cDBlWkJjSnFFS3lxQ2FvRW8yTndBVzJYWHBLdDJDQUVoU2tUallONHl6YUVoSmdjb3VVb0lnSnVOYTlQQkJwZG5ZZU1KMmI4R3pnZVJEMFVyNG9KUWVybzZwcXZJT1FMbkNPNW9xUGV3V1VTbTRYMWd2Q2pfWDlSRnRGQTNqa3JJTkkxS3M3SlRiaEM5RU9oZkg2Zmt2ck0?oc=5",
+     "tags": [
+      "E50"
+     ]
+    },
+    {
+     "title": "台股重挫原因找到了？分析師：台積電創辦人張忠謀喊台灣缺電很關鍵",
+     "src": "UDN",
+     "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBUeWRFak9XUFhnc2NMOU1jeF9xTS1tc3dNcldhbjdmT3ZUYW96ZUtfMmVEU1JmS2thLWpFTmxrX2tJQ3ZrNVljeVlzLW55NU5B0gFWQVVfeXFMTm5PalJjWnVjRC0yZzNSdl8yQmZPd2FhZnVSUWMxcV8wenFac0hTX2hsUXhsSTBRSWQyR0o1TnJrd3AtanlJa3pXUlFYUXl6NzNzNFFRZEE?oc=5",
+     "tags": [
+      "TSMC",
+      "E50"
+     ]
+    },
+    {
+     "title": "2026高股息ETF績效與配息雙榜揭曉！5檔跑贏大盤，這檔ETF全年殖利率衝破17%",
+     "src": "鉅亨網",
+     "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFBmMTVaSXkzS2dqeXNKSFVCRGpGMUF1RjJlVzhycDNvenB6NENVdUR2ZDF0NkV2LXVjYVJWQ0dya2JyVWppSDhoNi1GOEw1b0cyTTdN?oc=5",
+     "tags": [
+      "E56"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-14",
+   "moves": {
+    "TSMC": 1.99,
+    "E50": 1.04,
+    "E56": -1.07,
+    "SPX": -1.14,
+    "BTC": -2.63,
+    "ETH": -4.5,
+    "GOLD": -1.45,
+    "BOND": 0.68
+   },
+   "news": [
+    {
+     "title": "悅盈：12.14比特幣以太坊晨間分析及策略 謹防收線後的沖高",
+     "src": "鉅亨網",
+     "link": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE1UcHh0UmNobW9QNEhUd240dndncVZxVUV4RkJvOVhqcVE4SUliNUk3SVhtVWU0V3RRUkVQMkdzSE5nNUp5QVhjNVZYMA?oc=5",
+     "tags": [
+      "BTC",
+      "ETH"
+     ]
+    },
+    {
+     "title": "比特幣自高點重挫66% 分析師示警恐成史上最劇烈熊市",
+     "src": "Yahoo股市",
+     "link": "https://news.google.com/rss/articles/CBMi5wJBVV95cUxQdS10N0xIdjJ0MTFUVGQyal9HR0wwYnhfR2tBbUlfSWxqYUFQYVRzajVaT0pjUmNSYnhkbnd3UURlUFFRR3J2SzU3NWxZWl9XZXh3dDRBT2szb19DbHFPczVhdmFSRmZkU2luTHFtaUFVMFdJRG9DZlN1UTczQjN2SDZaY2dRbDQtRk92SGNYN2swRkItTC1FakJXYmVZR3ZxdEhrb0M0djRTd2FiQ2Y0bm5INm5nZDdoVVhramZyclQyMk8xSTh1MmZlZFN4UkVvVEM5aXA1WlFId2h1anhIUUZscEF3NXVKTml4eUViY3lwanZ1TFFZWGdKbzdUdm9WRXBTQzNfY01YZW4xZlZtQ1FqdW5ZUFNrNkk5VWwwS1g4eWFtLVFqZkNRUzRHTUhHbkV1N1dZY0NBaGdsZEFzN1JWVVMzM2pTMjVqelo5S056N0FlWHJ5R1lVV0o4RmdfeV9nUnY5QQ?oc=5",
+     "tags": [
+      "BTC"
+     ]
+    },
+    {
+     "title": "趁「2000元保衛戰」上車台積電的人贏了！近3萬名股東 一張最多賺7萬元",
+     "src": "Yahoo股市",
+     "link": "https://news.google.com/rss/articles/CBMiwANBVV95cUxOREg5eXZfamJYbzVwZE9xX0hYSkFvMFNPUHZQTWowdmJfS196cXFfUnZGdTRGQ1IwMThnbHU2cFc5aEtPRXNoN1kzcWdISm9YTjZhZVZmNkg1d2ttRllrLWgtSkxlNlBsZFdzNi1kdDFCdUpfUGItd0VJY05ZZnphMjFyNmlqVGpYNTNiVVZvYkdCU3hBQ094TW1TVkRONlhVMWlQSEsxLU5xeXFVWXpTd3NOOWtYdTcyWF9PMmRZVFpsdmNncmk5OWNhNTdMaHlVMVlaMjNLdEc0M2JXWXpoTFozYnpmUHJLUURHbDRqZ3ZtT1JlcW1Jc0VybXBKNlU4NkhweHMzank0ZTFycGtVNHJzU2M4d0ItaEpTMGhFb2dRdy1FbXZCZlVZRDJ2SmhEMVdpZ0N1QWU0Nl9OdUkxVFhDOVlvaTM2R1JOMFJXbUlBZy1ub2JkeUlpU0xSczRvM3JrVkZmMzZCSWRyOVJDQXpURU5heTRtRTlINFJqemtLS1lPTkRnMGVkZG56V0Rlc01rU2pDOWd1Mk1yenVqOENIYXVtWjg2b3NKb0t4N3ltYWZwSmZRUERlNnNaaUJY?oc=5",
+     "tags": [
+      "TSMC"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-15",
+   "moves": {
+    "TSMC": -2.44,
+    "E50": -2.35,
+    "E56": -2.74,
+    "SPX": -1.25,
+    "BTC": -3.2,
+    "ETH": -0.28,
+    "GOLD": 1.31,
+    "BOND": -0.01
+   },
+   "news": [
+    {
+     "title": "比特幣與美股連動逼近歷史新高 華爾街資產配置邏輯面臨考驗",
+     "src": "Yahoo股市",
+     "link": "https://news.google.com/rss/articles/CBMioANBVV95cUxNQzBpbHlaY0xLdW9iRjltQlBIOXNXdUFxbjY5aHF3RTlxeFdqTmFmaHI4ZUFlaXM2RGdwMnZFcGIySTJnek94eDhOUzhuRnhnZWwydU94T0JpVlpKRW43UGlqNUVOb1RjaUprZWNJVmEzUVZIa05FN0Z0dmgwNWpST0RHZ3hyQXpTMXk3VVNDaEpoNHN1S3BhR09MQVNpaTBwX3hVbnZrMnNwaWVvMmhIWXhMUjdGQnY4czd0N2N5bHdVV1hTR0Z6WEd5bkx3ZkFhZmVXWkF1eGhiaTk1OFl0dVlxTzNRNWZCM2xkTVRVMnpGc1ZRM3ZTdnlUT3N2Y0VrOGE5Tko1ODBJejJ1ejk3T09mcFpjTmNOeGFNemtsdGIxM3RRQWlQYjhmWFB6WU42OElfRWlsZ3EtN1RfRzEyOUZkUk80ekdRVHNBMTRqZmR0VGVJV0x3ZWtaS0lmc0lkTHN6MVhkYi0xTUsxTUxtUW14c1l1VWctQ0ltMFFVNzdIVEEwSzdvS1pvNmhyMGdPcFRPRUxjeWpkd2dITDZhVA?oc=5",
+     "tags": [
+      "SPX",
+      "BTC"
+     ]
+    },
+    {
+     "title": "2027 長抱 ETF 推薦！財經專家盧燕俐：別再閉眼存高股息，ETF、基金口袋名單一次看【2027投資趨勢】",
+     "src": "永豐金證券",
+     "link": "https://news.google.com/rss/articles/CBMimwRBVV95cUxOOXB2cXFfZGlNZ1VZS1Rfbll3bll5bWROa2duUTNnaG9oRkdKYkhCWkV2UTBYM3M1TFBLeC1malJGb0JSaEIxekxJUVNpeDNjaDliUEl5UDBHR3RleWVTWjZ1MUxkRHZVNmFDaDI4QXFfNmFnT005RHEtaVFPSm5fdnZCbWFCYlNmOUMtbnhrTEY4cUNPMDZEajhjTUZtMGthLTBSbWVLalhBUjJCcEZ1REZmV21GTW9HRFNlUGxTZVgxbTZvR3c2QnBraFZaZlhOM21WZ0U4eEN2azVBd1BGYmxvVWNEc1RqaUw1ejZwUlNqd24tXzk2S2dPZ2YwSDFEdVBtdHdwYk5DeTVNR3JDbXF2Wkw0UGNqdG1EQTAxcXI3RmZQampFa2tBUTJuTXUzQTgzVW1reUJuY3FtMmpDQm0xZDRXbUxxX0txbjI1OXdZcmV2TnFzNkhVWVF0TEpiNnU5a09Ra3lSYzNPV3NxbnFTdEExalA4YUtlNF9EdktLcEJETGZ6Zk5MNHAzZjVBRUFBV05mbTUwNDUxZC1yYUJMSFNYdk1rd3hZSVUyTDM2Sl9hS085a3dhbENDTG92aUJDQkwtVUt5ZVpxWnpJT1c4SExyN0owbnRPS3FSQVBJRXFjanRwMmdtQXlCOUhWWktFMlFibG9DbHZWaWw1Qzhjcmp0NGFiYmpBVWNXRzlPd1J6dHNzTlU5Yw?oc=5",
+     "tags": [
+      "E56"
+     ]
+    },
+    {
+     "title": "台股開低早盤重挫700點！台積電一度跌破2,000元 聯發科攜鴻海力抗空",
+     "src": "UDN",
+     "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE96WVFRV3BKSlJ2eWt4SGgzUDl2RG0zd2dobkp5d2dPc05lOTkzMVRiRTBvNWFOLS1TM1Q5OHVlTXlqTTNkNjJUeWR6dVZNNERv0gFWQVVfeXFMT2wtd1pSVnNENFVUNjNOVkl3eWsyNzdsS1ZCenp3dzFfZ0haM21fSm1jSG52VmhzbkdJaTBHX2pkdnpIVmhDdVg4MnhmclpMTXlPWGFKQ2c?oc=5",
+     "tags": [
+      "TSMC",
+      "E50"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-16",
+   "moves": {
+    "TSMC": 1.0,
+    "E50": 1.76,
+    "E56": 2.01,
+    "SPX": 1.08,
+    "BTC": -0.56,
+    "ETH": -1.5,
+    "GOLD": -2.66,
+    "BOND": -0.84
+   },
+   "news": [
+    {
+     "title": "黃金還能買嗎？金價突然大反攻 投資人要留意一件事",
+     "src": "自由財經",
+     "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9uZ1phLVRVU2tidWxBNjQ4Ty05YlFGNXJiTFNTOVN5c1JEd3NaSHVjaVZGY2FjNGhBXy00bjNSU2ZLamlQTFVZX3ZraXA5bXVpMGlQaGJCX20zMHh1QWFF0gFkQVVfeXFMUFRsWFJhYnh2S2NFLWxuYV9KcE9QU1dpeGZfdHBGWHlScVJ1ekRTT3cwOW9mVEVGMXBxSnBOSlNURzhvTGJ4YTZvNFNZS2hvM2phZWVyMWRrT1VhbUwtY2NKYUYzSA?oc=5",
+     "tags": [
+      "GOLD"
+     ]
+    },
+    {
+     "title": "快訊／162萬受益人哭了！「這高股息ETF」除息撞台股慘崩慘陷貼息窘境 過去最慘464天才填息",
+     "src": "Yahoo股市",
+     "link": "https://news.google.com/rss/articles/CBMi-ANBVV95cUxPanU4a252QUY3UWZKR1pJdE1LV1dXY21EVUN1VkVHMFBOeXZZMTVBTlBJM2Z0NWkzNGthcl9uMEZnZ2luR0RNMm9iVWVncVdBODBuejRtcHlab0ZpRmhrZkpXNUE1OXRHcUtjVGdFWlFzc05QdHJNdURoOEo3dWxBZ2M1V0l3N0lHOEhlUURqam5oRUQwZkNUdHZfeUN0UE9CR3NqalF5VFRCTW03V0h2QWQ0NDdZUkd1eXFDelIwNWltaHJ5WlhsMms1N3J6TGFzQlFWMm5RZVp4TE1aUFMtWlllWEp6VzN3N1dETGZOS1RHaTc3ZXdGVG5HOUxGVkJPTG00TTN3N0RjU1RhY1hPblBOUWVJRnpZOFh0UVdfOFNyOENrc21NTmZaMzVVMTkzY3Y1b1BPWHN1S0x5Nmo3NVgtTEhBMTRxS28tRkRPdXl2WFpOaEdoYVc0czVRSVczS0R2OG41Z3Y5TlQ4Qk5Ca3QwNGhCdVJOUXJ2OHZJdXNuVGxyYzNwMHZFMjBERkJQNm10SEx6S3p6ZTJrVUJ6X2wyMHh0WmljZ2NRTGVpOFZ3cldXWk9tUDZ4SW1heEtTaXZGeWQ3OTA1bklIX0ZRd0VCX2oyN2FBVUZDeVJKU3B0andGcXpabUdvb0hvR3NDejFueU1KaUQ?oc=5",
+     "tags": [
+      "E50",
+      "E56"
+     ]
+    },
+    {
+     "title": "【1216台股盤前】權值股遭提款、加權重挫926點，外資期現貨雙殺、投信同步調節逾200億，營收創高策略逆勢鎖定【麗臺】、【微端】、【騰輝電子-KY】｜豐雲學堂",
+     "src": "永豐金證券",
+     "link": "https://news.google.com/rss/articles/CBMi5gVBVV95cUxQVnJZYXRwQS05RDRYcS16RUhmV0Fpc2c3bm1fTjJCaDAxbUhLMXJsRHdMVHFiUTFEV1JwVW9jUVBEbVVqd0lmTEtILTRoR3diNUhIc1hTWk5QZHlZT1UtSkZ4NnNSekFKOFNqeGhtalZpeDBWVWoxU01FZ0RzZ0l3QUhybVpLbTRDUG9TNVJ0NHU5OWlpWVR1Um0zaHlFU2FBbnVZTmRtZVBHLWVZdnhydkNENTdEeG55UlNmZVFNOXo0WXhVOFI5d1YtYTZIWV9nZENnMDlBbkI2SlFqNHRIM1BGNnduZWRJcUR0N0xmRm9WQWtsd3AxUmJET1NmcTNSSWxhT0o5NXRtM21mRlNOSGRSOE1LWVpldUktdUhUdWd6VVNBT2xwY1BCME9TV05PeXlUbi1IU2JqWXU1YkJkT2NXMk92SDFJRnJPSzlLWHR0ME1GQlp5b0JHVWE5SDB1anBPVVBJeGF4NE9nWldNUnMwaHpkRklORV9vV19XUzlZT0FoSHRCVEszMEhvaFRPTDZBU3BRcGtIck93VGM4UEYySXRNQ1gxUkc5Y1Ruc2d4anY4bG1sVGZacW94RHgyNHMyMC16UDc2T3pRWUw2QmhsYVdyQW1Ja3JMc0p6cjlON1psUFJBOVZWYnpJcXRWRjBWVXZMLWUyWk85U3RYNWI3M1pRSm04N2I1MGpUVUV5YjNScGgtSFFaMDB5VzFTQXhFM2xRTkYzTVpEVDczYy13ZTBPLURXNnU1RWx0YVFxOHFtbEphTEFodHZ6dlAtY2JGdU9NbU85UGdVUmZnd2hZMjlpcjVMYjBMYUMxMTR4VzBzSE9QT1diZWlxdEdURXpLQldIWHR0VmJSZFFqZUhydzBOcUQwbDhTOXV6bk5CTU5vdGE3bjN6QTlwT2dTYjdJNHZ4eHdkdnowSHZrQXp6OEhOcUxqbDBINGRYSnZQUGhfNS1PS0V2M2VXUTZBcHZDeGNB?oc=5",
+     "tags": [
+      "E50"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-17",
+   "moves": {
+    "TSMC": 3.47,
+    "E50": 3.99,
+    "E56": 2.58,
+    "SPX": 3.3,
+    "BTC": 1.78,
+    "ETH": 5.62,
+    "GOLD": 2.63,
+    "BOND": -1.3
+   },
+   "news": [
+    {
+     "title": "盤中速報 - 以太幣大漲11.2%，報1,482.15美元",
+     "src": "鉅亨網",
+     "link": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFBYa3FKUEJzUEdfMjd3SjlmQjBOakVWY3EzMkI0bjkwTnNxQVRmY0RsWElMT3BNcXdfcG0tRTZ6VHBPakhfUE0wazcyQQ?oc=5",
+     "tags": [
+      "ETH"
+     ]
+    },
+    {
+     "title": "快訊／一度狂飆1500點、台股終場守住3萬8！台積電大漲70元、台達電噴6.59％",
+     "src": "Yahoo股市",
+     "link": "https://news.google.com/rss/articles/CBMigANBVV95cUxOeldxWlBRblZIc3lzWllubEJSUlIwTE85QUZfX05iOGRYUkFXM3pmdTNMSlBhLWhqVFNXeEd1WGNRQnF4N09fYmxGTDhFVW12OE9XVU1yVTF6bl8yVldrR1JFc2RQWTFRZzFKWldGOVN5Qk9uMDlmYkphd285REsyQ3RqNHJDaHpDTlBOZy1aelJKNGlPZzJRMFlBX0RFdmJxUW5sNGo1VVhZaUdtM041UGE1OWJwSGlHU0liTmdWQ3VBQ3NucHRiQzZVQm1RZTRBRGduWF9fOS1WdDRaV3BBSVh5UzhNUi1aMy0xS2k2SDVmQkxkRXBFcGROOGJ2VGxaSEVQYnZLUjQ3YzNsZ2lyMV9lcHdXajBSZjUyUUZzbFlLbl84MFc1QU5ackNmZDJaZ3M2dVhmMVNfMEtTNHJIUEctWXdQdmJSbFZJZlhzU1NtamtQX2Y4YWI4eE1CZHdrVEhYNEFCM3c5VkJlbUhZdXdqcTY0YXgtYlYzeXFnd1A?oc=5",
+     "tags": [
+      "TSMC",
+      "E50"
+     ]
+    },
+    {
+     "title": "台股肯定不健康！前大摩分析師王安亞警告：傾全國之力給一家公司，台積電赴美恐成最大風險？ 《雅筑會客室》EP76｜王安亞、張雅筑｜豐雲學堂2026 年 12 月",
+     "src": "永豐金證券",
+     "link": "https://news.google.com/rss/articles/CBMi7wVBVV95cUxNbWpKb0tFVFl6TnUyNWNvWTRiR0MxS2JndGFUZmNJNmg4bE1FeFkyVTgxejg2ek9JQVhUQ3IxYW1rSkNzRnU5WTFUVTY5NGdiMlllendkbTBnX0E4cFJlQ0FhSzN2NE02a0RURUFpRS1HZ3RiRVkwekVVVWhPcVpzQ0xYbWNucDhSb3RNaWlUUFdSOEFOUGZZSTZxMlo1dDV3X3dqTmtZTTdLOTFSYVFRcmZYaGh4NDFrRVRCV3g2WlUtNlNJcGI0RXhGRjNmalJaRDhhTnF6cHJzZzRwNE8waU1fazk2YnREYUp2RHk3dUNVWjRvSENsbnEwanNzQllZT3B5SnlBMDJpamhKaVM0RG5uUEgzWmhndmpHWGkzR3N1NW1WOWlOYVVCMTNuOGY2d0VHY2xQckVhc1NvbEM2cHpGLUtmMXhpV0xSN0t3TnlzNEFTUHN1X0U2Q3E1MkN3R282NDhSX2VGLW1WVXI5SzhYTk1vRjhFNl9vZ3BnQ3VVSFpJLWk2RWdPZUxqOWhsQkZSeHNFeXU0TWFqSXdJcEEtSkM1bHFHeHdndXFTV3lxSTRoNWlvVmNTU0I4M1hienRnMDZIRHN1ZTlNTnVBQ1NqNWdWM1pXbGJxQ2ZHekcxemo3Uk9LOC0wYnNNdzBXeU1RRU45Mi1FemM5Xy0ydG9lZnRwTElmaUNlWk1WLXRCYzhVNzFiNHU2ZEMwR3pNMVZLTS1FZGNEWGwzaGdCbVBoSHp2VW50Z3lwUnVnR2I5SmlEZVJxWjVnSlZoYmxHbGVzZHpWTm9JeVYxQ0U1YjdUN3pZTEs0RTJrWUh3bUVIZ3NsOXhycUdVQndDVFlLZ2NFa1AwblBYVUNRcEp2a056c1ZERE9aX3l4V1NZYnFYdXkwU1RlUlBVaWRxaGN3d1poQ2VEZ1FPN1FmXy1oMEJ3enJOMFA1VmRUMEg0b3JuMGJwTTVvZ2lvMFhkZjlHbXNZNnZ3VDhmY0pQdENV?oc=5",
+     "tags": [
+      "TSMC",
+      "E50"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-18",
+   "moves": {
+    "TSMC": 1.67,
+    "E50": 0.06,
+    "E56": -0.75,
+    "SPX": 1.48,
+    "BTC": 2.08,
+    "ETH": 5.54,
+    "GOLD": -1.52,
+    "BOND": -0.3
+   },
+   "news": [
+    {
+     "title": "盤中速報 - 以太幣大漲11.58%，報1,466.7美元",
+     "src": "鉅亨網",
+     "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5mbkt4dXhVb3VRNUxiUF96anIyYkJnNFBDSU1OOGxYMjR4c2NlclJweldzdXozT3dueWZfV0F4cTBhelNMOHNkZWpFb0dpZW8?oc=5",
+     "tags": [
+      "ETH"
+     ]
+    },
+    {
+     "title": "比特幣帳面虧損破4000億美元！年底恐掀認賠殺出潮",
+     "src": "鉅亨網",
+     "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE4tbzdQVEZxS2lxTjhuazlCNVJQZFEtc2luaGE0dDlRTlFMeEdjZGo2bG1KclNFMnlOdVZsMkJSQ2JoRWJaSEFsY1AwYmdUQzQ?oc=5",
+     "tags": [
+      "BTC"
+     ]
+    },
+    {
+     "title": "台股重返3萬9！台積電衝上2160元 聯發科、日月光飆漲4%",
+     "src": "Yahoo股市",
+     "link": "https://news.google.com/rss/articles/CBMizAJBVV95cUxNWlpqb3IxZWZyVmp1NkFpek9CMTNGWXhrQzlKUm1JVEZDYlFUZGdBVDN4SFdTR2xtbjJTSWtTR0pHckkyMG51VUthejRkOTgwa2YyMzBRVVFaTjZHWS1OemNHZXVWZWRKU3ZmNnBPSnZUd2QxdGpuOTJTc0djekpIZzdhM29icW1GMFpfZWhYNWpBMV9yMHdnNzVNSVB6M1k1U2FoUDZTamtqYkw5UWxQcEpxaHZSZlFiMlU4eXNPZ1lnUjRhNmNJY0NqNWhZNFdkcnVmdGVRYU1KLWpJQXBEUW5pSmVQUUpkZzlycThwRmhBQWZkSUNmUUphZ3JlUmM5TzNlcjlMWm1JaTRBa3hxbi05X3g3VDZHbll0T29vQndIYmtrMy0yZUpBeDQtQnItd2xvbWxOWkdvZVJqakpvejlKdURuRl9OZURxTA?oc=5",
+     "tags": [
+      "TSMC",
+      "E50"
+     ]
+    }
+   ]
+  }
+ ]
+}
