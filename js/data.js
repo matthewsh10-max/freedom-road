@@ -219,7 +219,12 @@ const TGI_DREAMS = [{ name: '帶團隊出國表揚旅遊', cost: 4000000 }];
 export const THEMES = {
   tw: {
     name: '台灣在地版', learnName: '進修課程',
-    small: SMALL_TW, big: BIG_TW, news: NEWS_TW, splurge: SPLURGE_TW, outerBiz: OUTER_BIZ_TW, dreams: DREAMS_TW,
+    // 健康事業也是一種被動收入來源：在地版放入 2 張小投資、1 張大投資，以及會影響它的市場消息
+    small: [...SMALL_TW, ...TGI_SMALL.filter(c => ['t1', 't4'].includes(c.id))],
+    big: [...BIG_TW, TGI_BIG[0]],
+    news: [...NEWS_TW, ...TGI_NEWS.filter(c => ['t8', 't9'].includes(c.id))],
+    splurge: SPLURGE_TW, outerBiz: OUTER_BIZ_TW, dreams: DREAMS_TW,
+    disclaimer: '遊戲中的投資與健康事業數字都是虛構的，只用來練習理財觀念，不代表實際收入。',
   },
   tgi: {
     name: '泰瑞健康事業版', learnName: '體系培訓課',

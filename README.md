@@ -26,3 +26,7 @@
 4. Authentication → 設定 → 已授權網域，加入 GitHub Pages 的網域。
 
 遊戲中的數字都是虛構的，只用來練習理財觀念，不構成投資建議。
+
+## 改版注意
+
+改完程式後執行 `tools/bump_version.sh`，更新 index.html 與所有模組 import 的版本號，玩家手機才不會用到舊快取。

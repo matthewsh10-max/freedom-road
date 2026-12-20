@@ -128,3 +128,5 @@ td button { min-height: 36px; padding: 4px 10px; font-size: 14px; }
 .win { text-align: center; }
 .win .big { color: #b37a00; font-size: 34px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.result { background: #fff3d6; border-left: 4px solid var(--gold); border-radius: 8px; padding: 8px 12px; color: #4a3b12; font-size: 15px; display: grid; gap: 4px; }

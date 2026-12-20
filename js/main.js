@@ -1,7 +1,7 @@
 // 自由之路：畫面與操作
-import * as E from './engine.js';
-import * as D from './data.js';
-import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js';
+import * as E from './engine.js?v=202612201455';
+import * as D from './data.js?v=202612201455';
+import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612201455';
 
 const $ = id => document.getElementById(id);
 const app = $('app');
@@ -259,6 +259,12 @@ function bizCardHTML(b, idx) {
 }
 
 // ---------- 行動區 ----------
+// 落格結果（家人、裁員、獎金、稅務查核…），卡片上已經寫的消息不重複
+function resultHTML(T) {
+  const lines = (T.result || []).filter(l => !/^市場消息：|花錢：/.test(l));
+  return lines.length ? `<div class="result">${lines.map(l => `<p style="margin:0">${esc(l)}</p>`).join('')}</div>` : '';
+}
+
 function actHTML() {
   const T = st.turn, cp = E.cur(st), p = meP();
   const mine = p && T.pid === me() && st.status === 'playing';
@@ -269,6 +275,7 @@ function actHTML() {
     const cpOff = !cp.bot && !room.online.has(cp.id);
     h += `<h3>${esc(cp.name)} 的回合${cpOff ? ' <span class="tag offtag">離線</span>' : ''}</h3>`;
     if (T.card && T.phase !== 'pick') h += cardHTML(T.card);
+    if (T.phase === 'post') h += resultHTML(T);
     if (T.phase === 'obiz') h += bizCardHTML(t.outerBiz[T.biz], T.biz);
     h += `<p class="muted" style="color:var(--muted);margin:0">${cp.bot ? '電腦思考中…' : cpOff ? '對方離線中，幾秒後由 AI 代打…' : '等待對方操作…'}</p>`;
   } else {
@@ -337,6 +344,7 @@ function actHTML() {
         break;
       case 'post':
         if (T.card) h += cardHTML(T.card);
+        h += resultHTML(T);
         if (T.biz != null && T.square === 'BIZ') h += bizCardHTML(t.outerBiz[T.biz], T.biz);
         h += `<p class="small" style="margin:0;color:var(--muted)">結束前可以到「交易所」買賣投資，或在「我的財報」借錢、還債。</p>
           <div class="btns"><button class="pri" data-a="end">結束這回合</button></div>`;

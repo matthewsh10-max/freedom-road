@@ -1,5 +1,5 @@
 // 自由之路：規則引擎（純函式，房間狀態是一個 JSON 物件）
-import * as D from './data.js';
+import * as D from './data.js?v=202612201455';
 
 const U = D.BANK_UNIT;
 
@@ -27,7 +27,7 @@ function shuffle(s, arr) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand(s) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
-function log(s, m) { s.log.push(m); if (s.log.length > 60) s.log.splice(0, s.log.length - 60); }
+function log(s, m) { s.logN = (s.logN || 0) + 1; s.log.push(m); if (s.log.length > 60) s.log.splice(0, s.log.length - 60); }
 
 export const theme = s => D.THEMES[s.settings.theme] || D.THEMES.tw;
 export const cur = s => s.players[s.turn.pid];
@@ -345,8 +345,12 @@ function roll(s, p, n, now) {
   const dice = Array.from({ length: n }, () => die(s));
   const sum = dice.reduce((a, b) => a + b, 0);
   s.turn.dice = dice;
+  const n0 = s.logN || 0;
   if (p.ring === 'inner') { p.pos = (p.pos + sum) % D.INNER.length; resolveInner(s, p, now); }
   else { p.pos = (p.pos + sum) % D.OUTER.length; resolveOuter(s, p, now); }
+  // 這一格發生了什麼事，留給畫面顯示（例如家人格多一個小孩、支出增加多少）
+  const k = Math.min((s.logN || 0) - n0, s.log.length);
+  s.turn.result = k > 0 ? s.log.slice(-k) : null;
 }
 
 function resolveInner(s, p) {
