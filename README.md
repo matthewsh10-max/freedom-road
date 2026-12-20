@@ -3,7 +3,7 @@
 跳出打卡圈的多人理財桌遊。手機打開網址就能玩，每回合是一個月：領薪水、買房收租、經營副業、投資台積電和比特幣，讓被動收入超過支出，再去實現夢想。
 
 - 台灣在地版、泰瑞健康事業版兩種卡組
-- 交易所使用真實收盤價與財經頭條（每天由 GitHub Actions 自動更新 `market/days.json`）
+- 交易所使用真實收盤價與財經頭條：Mac mini 每天 07:13、14:43 用 launchd 跑 `tools/push_market.sh` 更新 `market/days.json` 並推上 GitHub；比特幣、以太幣在開局時現查 CoinGecko 即時價
 - 每回合限時，超時或斷線由 AI 代打
 - 多人連線用 Firebase Realtime Database；沒有設定時只能玩單機
 

@@ -73,7 +73,8 @@ function buildMarket(s, m) {
     }));
   }
   const rest = shuffle(s, days.map((_, i) => i).slice(0, -1));
-  return { assets, days, order: [days.length - 1, ...rest], ptr: 0, last: null, real, updated: (m && m.updated) || null };
+  const live = !!(m && m.assets && Object.values(m.assets).some(x => x && x.live));
+  return { assets, days, order: [days.length - 1, ...rest], ptr: 0, last: null, real, live, updated: (m && m.updated) || null };
 }
 function tickMarket(s) {
   const m = s.market;

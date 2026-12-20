@@ -15,6 +15,20 @@ const params = new URLSearchParams(location.search);
 
 fetch('market/days.json', { cache: 'no-cache' }).then(r => r.json()).then(m => { market = m; if (!room) render(); }).catch(() => {});
 
+// 開局時現查比特幣、以太幣即時價（CoinGecko 允許網頁直接讀取）；查不到就用每日檔的收盤價
+async function liveMarket() {
+  if (!market) return null;
+  const m = JSON.parse(JSON.stringify(market));
+  try {
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 4000);
+    const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=twd', { signal: ctl.signal });
+    const j = await r.json();
+    const set = (k, v) => { if (m.assets[k] && +v > 0) { m.assets[k].price = +v; m.assets[k].live = true; } };
+    set('BTC', j.bitcoin && j.bitcoin.twd); set('ETH', j.ethereum && j.ethereum.twd);
+  } catch {}
+  return m;
+}
+
 // ---------- 共用 ----------
 function toast(m) {
   const t = $('toast'); t.textContent = m; t.classList.add('on');
@@ -374,7 +388,7 @@ function marketHTML() {
       <p class="small" style="margin:0;color:var(--muted)">現金 ${fmt(p.cash)}。按「賣」會賣出上面填的金額；填「全部」就整筆賣掉。</p>`
       : '<p class="small" style="margin:0;color:var(--muted)">輪到你的回合才能買賣。</p>'}
     <table class="mk"><tr><th>標的</th><th class="r">價格／漲跌</th><th class="r">我的持有</th>${mine ? '<th></th>' : ''}</tr>${rows}</table>
-    <p class="small" style="margin:0;color:var(--muted)">漲跌是真實收盤 × ${D.MARKET_AMP}（一回合代表一個月）。資料更新：${esc(m.updated || '－')}。新聞連結開在新分頁。</p>
+    <p class="small" style="margin:0;color:var(--muted)">起始價格是真實收盤價${m.live ? '（比特幣、以太幣是開局時的即時價）' : ''}，之後每回合照一天的真實漲跌 × ${D.MARKET_AMP} 變動（一回合代表一個月）。資料更新：${esc(m.updated || '－')}。新聞連結開在新分頁。</p>
   </div>`;
 }
 
@@ -439,7 +453,7 @@ const handlers = {
   async create() {
     const name = $('nm').value.trim(); if (!name) return toast('先輸入暱稱');
     LS.set('fr_name', name);
-    try { const code = await createRoom(name, market); history.replaceState(null, '', `?room=${code}`); await enterRoom(await FirebaseRoom.open(code, name)); }
+    try { const code = await createRoom(name, await liveMarket()); history.replaceState(null, '', `?room=${code}`); await enterRoom(await FirebaseRoom.open(code, name)); }
     catch (e) { toast(e.message || '建立失敗'); }
   },
   async join() {
@@ -460,7 +474,7 @@ const handlers = {
   addBot() { act({ type: 'addBot' }); },
   kick(el) { act({ type: 'kick', pid: el.dataset.id }); },
   set() { act({ type: 'settings', theme: $('sTheme').value, turnSec: +$('sTurn').value, maxMin: +$('sMax').value }); },
-  start() { act({ type: 'start', market: room.local ? market : undefined }); },
+  async start() { act({ type: 'start', market: room.local ? await liveMarket() : undefined }); },
   leave() { handlers.home(); },
   home() {
     if (room) { try { if (st && st.status === 'lobby') room.act({ type: 'leave' }).catch(() => {}); } catch {} room.close(); }
