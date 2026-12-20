@@ -193,14 +193,14 @@ const DREAMS_TW = [
 
 // 泰瑞健康事業版：把部分卡片換成健康事業題材（數字為遊戲虛構，不代表實際收入）
 const TGI_SMALL = [
-  biz('t1', '健康事業', '開始分享健康食品', 8000, 8000, 700, '先自己用，再分享給家人朋友'),
-  biz('t2', '健康事業', '在家辦一場健康分享會', 12000, 12000, 1200, '準備場地、點心和試吃品'),
-  biz('t3', '健康事業', '陪新夥伴跑第一場說明會', 6000, 6000, 600, '花時間陪伴，夥伴才會留下來'),
-  biz('t4', '健康事業', '經營 LINE 健康社群', 10000, 10000, 1000, '每天分享健康新知，慢慢累積信任'),
+  biz('t1', '健康事業', '開始分享健康食品', 8000, 8000, 1100, '先自己用，再分享給家人朋友'),
+  biz('t2', '健康事業', '在家辦一場健康分享會', 12000, 12000, 1800, '準備場地、點心和試吃品'),
+  biz('t3', '健康事業', '陪新夥伴跑第一場說明會', 6000, 6000, 1000, '花時間陪伴，夥伴才會留下來'),
+  biz('t4', '健康事業', '經營 LINE 健康社群', 10000, 10000, 1500, '每天分享健康新知，慢慢累積信任'),
 ];
 const TGI_BIG = [
-  biz('t5', '健康事業', '建立健康事業團隊', 300000, 150000, 9000, '需要長時間經營，收入看團隊努力'),
-  biz('t6', '健康事業', '開設健康體驗工作室', 900000, 350000, 16000, '有固定據點，辦活動更方便'),
+  biz('t5', '健康事業', '建立健康事業團隊', 300000, 150000, 13000, '需要長時間經營，收入看團隊努力'),
+  biz('t6', '健康事業', '開設健康體驗工作室', 900000, 350000, 22000, '有固定據點，辦活動更方便'),
 ];
 const TGI_NEWS = [
   { id: 't7', type: 'bonusKind', kinds: ['健康事業'], amount: 8000, desc: '年度表揚大會：每個健康事業資產領獎金 8,000' },
@@ -220,16 +220,17 @@ export const THEMES = {
   tw: {
     name: '台灣在地版', learnName: '進修課程',
     // 健康事業也是一種被動收入來源：在地版放入 2 張小投資、1 張大投資，以及會影響它的市場消息
-    small: [...SMALL_TW, ...TGI_SMALL.filter(c => ['t1', 't4'].includes(c.id))],
-    big: [...BIG_TW, TGI_BIG[0]],
-    news: [...NEWS_TW, ...TGI_NEWS.filter(c => ['t8', 't9'].includes(c.id))],
+    // 健康事業卡每張放 2 份，約佔投資卡的四分之一
+    small: [...SMALL_TW, ...TGI_SMALL, ...TGI_SMALL],
+    big: [...BIG_TW, ...TGI_BIG, ...TGI_BIG],
+    news: [...NEWS_TW, ...TGI_NEWS],
     splurge: SPLURGE_TW, outerBiz: OUTER_BIZ_TW, dreams: DREAMS_TW,
     disclaimer: '遊戲中的投資與健康事業數字都是虛構的，只用來練習理財觀念，不代表實際收入。',
   },
   tgi: {
     name: '泰瑞健康事業版', learnName: '體系培訓課',
-    small: [...SMALL_TW.filter(c => !['s29', 's25', 's33', 'd6'].includes(c.id)), ...TGI_SMALL],
-    big: [...BIG_TW.filter(c => !['b10', 'b6'].includes(c.id)), ...TGI_BIG],
+    small: [...SMALL_TW.filter(c => !['s29', 's25', 's33', 'd6'].includes(c.id)), ...TGI_SMALL, ...TGI_SMALL],
+    big: [...BIG_TW.filter(c => !['b10', 'b6'].includes(c.id)), ...TGI_BIG, ...TGI_BIG],
     news: [...NEWS_TW.filter(c => c.id !== 'n13'), ...TGI_NEWS],
     splurge: [...SPLURGE_TW.filter(c => c.id !== 'p6'), ...TGI_SPLURGE],
     outerBiz: [TGI_OUTER_BIZ[0], ...OUTER_BIZ_TW.slice(1, 3), TGI_OUTER_BIZ[1], ...OUTER_BIZ_TW.slice(4)],
@@ -259,6 +260,8 @@ export const INCOME_GUIDE = {
   health: { title: '健康事業（團隊收入）', short: '分享健康產品、帶出團隊', kinds: ['健康事業'],
     what: '自己先吃好的健康產品，覺得有幫助，再分享給需要的親友；有人也想一起做，就帶著他一起學。',
     earn: '你帶的夥伴會再去分享、再帶新的夥伴，團隊越來越大。整個團隊的業績會讓你每個月都有收入，不必只靠上班的時間換薪水。',
+    growth: '遊戲裡每 3 個月，團隊會成長一次：每月收入多出買進時的 3 成，最多長到原本的 3 倍。房子、股票都不會這樣自己長大。',
+    market: '大家越來越重視健康，市場很大：台灣保健食品一年的產值約 1,841 億元（食品所 ITIS 估算，2025 年）；65 歲以上的人已經超過兩成，台灣正式進入超高齡社會，需要健康產品的人只會越來越多。',
     watch: '一開始要花很多時間學習、分享、陪伴新夥伴；收入多少要看團隊有沒有用心經營。遊戲裡的數字是虛構的，不代表真實收入。' },
   stock: { title: '股票與 ETF', short: '漲了賣掉賺差價', keys: ['TSMC', 'E50', 'E56', 'SPX'],
     what: '股票是買一小部分的公司，例如台積電；ETF 是一次買一籃子很多家公司，比較不怕單一公司出事。',
@@ -278,6 +281,8 @@ export const INCOME_GUIDE = {
     watch: '市場利率上升時它的價格會跌；利息不高，要放很多錢才有感覺。' },
 };
 // 新手常卡住的名詞（規則頁的小辭典）
+export const HEALTH_GROWTH = { every: 3, pct: 0.3, max: 3 }; // 健康事業團隊成長：每 3 個月 +30%（以買進時為準），最多 3 倍
+export const LINE_URL = 'https://lin.ee/IgZQP6W'; // 泰瑞健康事業 LINE 社群（與影片片尾 QR Code 同一個）
 export const GLOSSARY = [
   ['被動收入', '不用去上班，每個月也會自己進來的錢，例如房租、配息、事業收入。被動收入比生活支出多，就跳出打卡圈。'],
   ['每月現金流', '每個月收入（薪水＋被動收入）扣掉所有支出後，真正留在口袋的錢。'],

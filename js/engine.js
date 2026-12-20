@@ -1,5 +1,5 @@
 // 自由之路：規則引擎（純函式，房間狀態是一個 JSON 物件）
-import * as D from './data.js?v=202612201507';
+import * as D from './data.js?v=202612201517';
 
 const U = D.BANK_UNIT;
 
@@ -265,15 +265,32 @@ function periodReport(s, p, al) {
   log(s, `第 ${month} 個月進度排行：` + list.filter(x => !x.out).map((x, i) => `${i + 1}. ${x.name}`).join('　'));
 }
 
+// 健康事業的團隊會長大：依 D.HEALTH_GROWTH，定期讓每一筆健康事業的每月收入增加買進時的一個比例，有上限
+function teamGrowth(s, p) {
+  const G = D.HEALTH_GROWTH;
+  if (p.turns <= 1 || (p.turns - 1) % G.every !== 0) return 0;
+  let add = 0;
+  for (const a of p.assets) {
+    if (a.kind !== '健康事業') continue;
+    const base = a.base || (a.base = a.cf);
+    const step = Math.max(100, Math.round(base * G.pct / 100) * 100);
+    const inc = Math.min(step, base * G.max - a.cf);
+    if (inc > 0) { a.cf += inc; add += inc; }
+  }
+  if (add) log(s, `${p.name} 的健康事業團隊成長了，每月收入 +${fmt(add)}`);
+  return add;
+}
+
 function collectPay(s, p) {
   if (p.ring === 'outer') {
     p.cash += p.freeIncome;
     s.turn.payNote = `${p.name} 領自由收入 +${fmt(p.freeIncome)}`;
     return;
   }
+  const grew = teamGrowth(s, p);
   const cf = cashflow(p);
   p.cash += cf;
-  s.turn.payNote = `${p.name} 領這個月的現金流 ${cf >= 0 ? '+' : ''}${fmt(cf)}${p.jobless > 0 ? '（失業中沒有薪水）' : ''}`;
+  s.turn.payNote = `${p.name} 領這個月的現金流 ${cf >= 0 ? '+' : ''}${fmt(cf)}${p.jobless > 0 ? '（失業中沒有薪水）' : ''}${grew ? `，健康事業團隊成長，每月收入 +${fmt(grew)}` : ''}`;
   const wasJobless = p.jobless > 0;
   if (p.jobless > 0) p.jobless--;
   if (p.cash < 0) {
@@ -552,7 +569,7 @@ function doBuy(s, p, qty) {
   } else {
     if (c.down > p.cash) throw new Error('現金不夠付頭期款，可以先向銀行借錢');
     p.cash -= c.down;
-    p.assets.push({ aid: s.nextId++, type: c.type, kind: c.kind, name: c.name, cost: c.cost, down: c.down, mortgage: c.cost - c.down, cf: c.cf });
+    p.assets.push({ aid: s.nextId++, type: c.type, kind: c.kind, name: c.name, cost: c.cost, down: c.down, mortgage: c.cost - c.down, cf: c.cf, ...(c.kind === '健康事業' ? { base: c.cf } : {}) });
     log(s, `${p.name} 買下「${c.name}」，每月被動收入 +${fmt(c.cf)}`);
   }
   s.turn.phase = 'post';

@@ -1,7 +1,7 @@
 // 自由之路：畫面與操作
-import * as E from './engine.js?v=202612201507';
-import * as D from './data.js?v=202612201507';
-import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612201507';
+import * as E from './engine.js?v=202612201517';
+import * as D from './data.js?v=202612201517';
+import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612201517';
 
 const $ = id => document.getElementById(id);
 const app = $('app');
@@ -144,7 +144,7 @@ function rulesHTML() {
   <p><b>先懂幾個名詞：</b></p>
   <ul class="glist">${D.GLOSSARY.map(([k, v]) => `<li><b>${esc(k)}</b>：${esc(v)}</li>`).join('')}</ul>
   <p><b>收入來源有哪幾種：</b></p>
-  <ul class="glist">${Object.values(D.INCOME_GUIDE).map(g => `<li><b>${esc(g.title)}</b>：${esc(g.what)}${esc(g.earn)}</li>`).join('')}</ul>
+  <ul class="glist">${Object.values(D.INCOME_GUIDE).map(g => `<li><b>${esc(g.title)}</b>：${esc(g.what)}${esc(g.earn)}${esc(g.growth || '')}${esc(g.market || '')}</li>`).join('')}</ul>
   <p><b>交易所：</b>輪到你時可以買賣台積電、0050、0056、美股、比特幣、以太幣、黃金、美債。每回合播放一天的真實行情（漲跌放大 2.5 倍代表一個月），頭條新聞就是漲跌的原因。有配息的標的，配息算被動收入。台股習慣：漲是紅色、跌是綠色。</p>
   <p><b>小心詐騙：</b>「保證獲利」「穩賺不賠」的投資卡是詐騙，買了錢就拿不回來。</p>
   <p><b>借錢：</b>銀行借款以 1 萬為單位，每月利息 ${D.BANK_RATE} 元。付不出每月支出會破產：資產半價賣給銀行、停 2 回合，還是付不出就出局。</p>
@@ -246,7 +246,7 @@ function guideHTML(g, c) {
     ex = `現在打 ${Math.round((1 - c.disc) * 100)} 折賣你，價格只要漲回原價，你就賺大約 ${up}%。`;
   }
   return `<details class="guide" ${open ? 'open' : ''}><summary>新手說明：${esc(g.title)}</summary>
-    <p><b>是什麼</b>${esc(g.what)}</p><p><b>怎麼賺</b>${esc(g.earn)}</p>${ex ? `<p><b>這張卡</b>${esc(ex)}</p>` : ''}<p><b>要注意</b>${esc(g.watch)}</p></details>`;
+    <p><b>是什麼</b>${esc(g.what)}</p><p><b>怎麼賺</b>${esc(g.earn)}</p>${g.growth ? `<p><b>會長大</b>${esc(g.growth)}</p>` : ''}${g.market ? `<p><b>市場多大</b>${esc(g.market)}</p>` : ''}${ex ? `<p><b>這張卡</b>${esc(ex)}</p>` : ''}<p><b>要注意</b>${esc(g.watch)}</p></details>`;
 }
 document.addEventListener('toggle', e => {
   if (e.target.classList && e.target.classList.contains('guide')) localStorage.setItem('fr_guide', e.target.open ? '1' : '0');
@@ -498,6 +498,8 @@ function overModal() {
   const why = { dream: '買下了自己的夢想', income: '自由收入達標，財務自由', time: '時間到，財務進度最高', last: '撐到最後' }[st.reason] || '';
   modal(`<div class="win"><p class="small" style="margin:0;color:var(--muted)">遊戲結束</p><div class="big">${w ? esc(w.name) + ' 獲勝' : '平手'}</div><p style="margin:4px 0 0">${why}</p></div>
     ${playersHTML()}
+    <div class="cta"><b>想了解真實的健康事業？</b><span>遊戲裡的健康事業會跟著團隊成長。現實中怎麼開始、怎麼帶團隊，歡迎加入泰瑞健康事業 LINE 社群聊聊。</span>
+      <a class="pri" href="${D.LINE_URL}" target="_blank" rel="noopener">加入泰瑞健康事業 LINE 社群</a></div>
     <div class="btns row">${me() === st.host ? '<button class="pri" data-a="restart">再玩一局</button>' : ''}<button data-a="home">回首頁</button><button class="bad" data-a="close">看棋盤</button></div>`);
 }
 

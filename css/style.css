@@ -136,3 +136,7 @@ td button { min-height: 36px; padding: 4px 10px; font-size: 14px; }
 .guide p { margin: 4px 0 0; }
 .guide p b { display: inline-block; background: #1b6fb3; color: #fff; border-radius: 6px; padding: 0 6px; margin-right: 6px; font-size: 12px; }
 .glist { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; font-size: 14px; }
+
+.cta { display: grid; gap: 6px; background: #e9fbf1; border: 2px solid #06c755; border-radius: 12px; padding: 10px 12px; color: #12391f; font-size: 14px; line-height: 1.5; }
+.cta b { font-size: 16px; }
+.cta a { display: block; text-align: center; background: #06c755; color: #fff; font-weight: 800; border-radius: 10px; padding: 10px; text-decoration: none; }
