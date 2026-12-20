@@ -146,7 +146,7 @@ export function newRoom(code, hostId, hostName, now) {
   for (const c of code) seed = Math.imul(seed ^ c.charCodeAt(0), 2654435761) >>> 0;
   const s = {
     v: 0, code, status: 'lobby', host: hostId, createdAt: now,
-    settings: { theme: 'tw', turnSec: 60, maxMin: 0 },
+    settings: { theme: 'tw', turnSec: 60, maxMin: 0, rankEvery: 6 },
     seats: [], players: {}, rng: seed, log: [], nextId: 1,
     turn: null, winner: null, reason: null,
   };
@@ -232,6 +232,7 @@ function beginTurn(s, now) {
       tickMarket(s);
       collectPay(s, p);
       if (!p.out) {
+        periodReport(s, p, al);
         if (p.skip > 0) {
           p.skip--;
           log(s, `${p.name} 失業中，這個月跳過`);
@@ -248,6 +249,20 @@ function beginTurn(s, now) {
     }
     s.turn.pid = nextPid(s);
   }
+}
+
+// 每隔幾個月公布一次進度排行（不結束遊戲）：座位最前面的玩家開始新的一個月時，代表大家都走完了一輪
+function periodReport(s, p, al) {
+  const every = s.settings.rankEvery ?? 6;
+  if (!every || p.id !== al[0] || p.turns <= 1 || (p.turns - 1) % every) return;
+  const month = p.turns - 1;
+  const list = ranking(s).map(x => ({
+    id: x.id, name: x.name, color: x.color, ring: x.ring, out: !!x.out, pr: progress(x),
+    passive: passive(x), exp: totalExp(x), cash: x.cash,
+    free: x.ring === 'outer' ? x.freeIncome - x.freeStart : 0, freeNeed: x.ring === 'outer' ? x.freeGoal - x.freeStart : 0,
+  }));
+  s.report = { k: ((s.report && s.report.k) || 0) + 1, month, list };
+  log(s, `第 ${month} 個月進度排行：` + list.filter(x => !x.out).map((x, i) => `${i + 1}. ${x.name}`).join('　'));
 }
 
 function collectPay(s, p) {
@@ -578,6 +593,7 @@ export function apply(state, actor, a, now) {
         if (a.theme && D.THEMES[a.theme]) st.theme = a.theme;
         if ([30, 45, 60, 90, 120].includes(a.turnSec)) st.turnSec = a.turnSec;
         if ([0, 20, 30, 45, 60, 90].includes(a.maxMin)) st.maxMin = a.maxMin;
+        if ([0, 3, 6, 12].includes(a.rankEvery)) st.rankEvery = a.rankEvery;
         return;
       }
       return startGame(s, now, a.market);

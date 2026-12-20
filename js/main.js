@@ -59,11 +59,39 @@ function render() {
   tick();
 }
 
-function onState(s) { st = s; render(); }
+let seenReport = null;
+function onState(s) {
+  const first = st === null;
+  st = s; render();
+  // 定期進度排行：剛進房間時不補跳舊的，之後有新的才跳出來
+  const k = s.report ? s.report.k : 0;
+  if (first) { seenReport = k; return; }
+  if (s.status === 'playing' && k && k !== seenReport) { seenReport = k; reportModal(s.report); }
+}
+let reportTimer = null;
+function reportModal(r) {
+  const rows = r.list.map((x, i) => {
+    const pct = Math.round((x.ring === 'outer' ? 100 + (x.freeNeed ? x.free / x.freeNeed * 100 : 0) : x.pr * 100));
+    const detail = x.out ? '已出局'
+      : x.ring === 'outer' ? `自由大道・自由收入多了 ${fmt(x.free)}／目標 ${fmt(x.freeNeed)}`
+      : `被動收入 ${fmt(x.passive)}／支出 ${fmt(x.exp)}（${pct}%）`;
+    const bar = x.ring === 'outer' ? Math.min(1, x.freeNeed ? x.free / x.freeNeed : 0) : x.pr;
+    return `<div style="display:grid;gap:4px" class="${x.out ? 'off' : ''}">
+      <div class="row" style="flex-wrap:nowrap"><b style="flex:none;width:1.6em">${x.out ? '－' : i + 1}</b><span class="dot" style="background:${x.color};flex:none"></span>
+        <b style="flex:1">${esc(x.name)}${x.id === me() ? '（你）' : ''}</b><span class="small" style="flex:none">現金 ${fmt(x.cash)}</span></div>
+      <div class="prog" style="height:10px"><i style="width:${bar * 100}%;${x.ring === 'outer' ? 'background:#ff6fb5' : ''}"></i></div>
+      <span class="small" style="color:var(--muted)">${detail}</span></div>`;
+  }).join('');
+  modal(`<div class="win"><p class="small" style="margin:0;color:var(--muted)">進度排行・遊戲繼續</p><div class="big">第 ${r.month} 個月</div>
+    <p style="margin:4px 0 0">打卡圈看被動收入追上支出幾成，進了自由大道的人排在前面</p></div>
+    <div class="sheet">${rows}</div><div class="btns"><button class="pri" data-a="close">繼續玩</button></div>`);
+  clearTimeout(reportTimer);
+  reportTimer = setTimeout(() => { if ($('modal').innerHTML.includes('進度排行・遊戲繼續')) closeModal(); }, 12000);
+}
 
 async function enterRoom(r) {
   if (room) room.close();
-  room = r; st = null; tab = 'me'; ringView = null;
+  room = r; st = null; tab = 'me'; ringView = null; seenReport = null;
   r.subscribe(onState);
 }
 
@@ -110,6 +138,7 @@ function homeHTML() {
 function rulesHTML() {
   return `<h2>怎麼玩</h2>
   <p><b>目標：</b>讓「被動收入」超過「總支出」，跳出內圈「打卡圈」；進入外圈「自由大道」後，先讓自由收入再多 ${fmt(D.OUT_GOAL)}，或買下自己的夢想，就贏了。</p>
+  <p><b>怎麼贏：</b>進自由大道後買下夢想，或自由收入再多 ${fmt(D.OUT_GOAL)}，誰先做到誰贏；也可以設整場時間，時間到看進度。其他人都破產出局也算贏。每隔幾個月（大廳可設定）會公布一次進度排行，遊戲照樣繼續。</p>
   <p><b>每回合 = 一個月：</b>開始時自動領這個月的現金流（薪水＋被動收入－支出），再擲骰前進。</p>
   <p><b>打卡圈格子：</b>機會（抽小投資或大投資）、市場（有人收購你的資產、通膨、加薪）、花錢（衝動消費一定要付）、公益（捐 10% 收入，3 回合可擲 2 顆骰）、家人（多一個小孩）、裁員（2 個月沒薪水）、進修（下次抽投資看 2 張選 1）、獎金。</p>
   <p><b>交易所：</b>輪到你時可以買賣台積電、0050、0056、美股、比特幣、以太幣、黃金、美債。每回合播放一天的真實行情（漲跌放大 2.5 倍代表一個月），頭條新聞就是漲跌的原因。有配息的標的，配息算被動收入。台股習慣：漲是紅色、跌是綠色。</p>
@@ -150,6 +179,7 @@ function lobbyHTML() {
     <label>版本 ${sel('sTheme', Object.entries(D.THEMES).map(([k, t]) => [k, t.name]), S.theme)}</label>
     <label>每回合思考時間 ${sel('sTurn', [[30, '30 秒'], [45, '45 秒'], [60, '60 秒'], [90, '90 秒'], [120, '2 分鐘']], S.turnSec)}</label>
     <label>整場遊戲時間 ${sel('sMax', [[0, '不限，玩到有人贏'], [20, '20 分鐘'], [30, '30 分鐘'], [45, '45 分鐘'], [60, '60 分鐘'], [90, '90 分鐘']], S.maxMin)}</label>
+    <label>進度排行 ${sel('sRank', [[0, '不公布'], [3, '每 3 個月公布一次'], [6, '每 6 個月公布一次'], [12, '每 12 個月（一年）公布一次']], S.rankEvery ?? 6)}</label>
     ${D.THEMES[S.theme].disclaimer ? `<p class="note">${esc(D.THEMES[S.theme].disclaimer)}</p>` : ''}
     ${isHost ? `<button class="pri" data-a="start" ${st.seats.length < 2 ? 'disabled' : ''}>開始遊戲</button>` : '<p class="note">等房主開始遊戲…</p>'}
   </div></main>`;
@@ -474,7 +504,7 @@ const handlers = {
   copy() { navigator.clipboard.writeText(shareURL()).then(() => toast('已複製邀請連結'), () => toast(shareURL())); },
   addBot() { act({ type: 'addBot' }); },
   kick(el) { act({ type: 'kick', pid: el.dataset.id }); },
-  set() { act({ type: 'settings', theme: $('sTheme').value, turnSec: +$('sTurn').value, maxMin: +$('sMax').value }); },
+  set() { act({ type: 'settings', theme: $('sTheme').value, turnSec: +$('sTurn').value, maxMin: +$('sMax').value, rankEvery: +$('sRank').value }); },
   async start() { act({ type: 'start', market: room.local ? await liveMarket() : undefined }); },
   leave() { handlers.home(); },
   home() {
