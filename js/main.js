@@ -1,7 +1,7 @@
 // 自由之路：畫面與操作
-import * as E from './engine.js?v=202612201455';
-import * as D from './data.js?v=202612201455';
-import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612201455';
+import * as E from './engine.js?v=202612201507';
+import * as D from './data.js?v=202612201507';
+import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612201507';
 
 const $ = id => document.getElementById(id);
 const app = $('app');
@@ -141,6 +141,10 @@ function rulesHTML() {
   <p><b>怎麼贏：</b>進自由大道後買下夢想，或自由收入再多 ${fmt(D.OUT_GOAL)}，誰先做到誰贏；也可以設整場時間，時間到看進度。其他人都破產出局也算贏。每隔幾個月（大廳可設定）會公布一次進度排行，遊戲照樣繼續。</p>
   <p><b>每回合 = 一個月：</b>開始時自動領這個月的現金流（薪水＋被動收入－支出），再擲骰前進。</p>
   <p><b>打卡圈格子：</b>機會（抽小投資或大投資）、市場（有人收購你的資產、通膨、加薪）、花錢（衝動消費一定要付）、公益（捐 10% 收入，3 回合可擲 2 顆骰）、家人（多一個小孩）、裁員（2 個月沒薪水）、進修（下次抽投資看 2 張選 1）、獎金。</p>
+  <p><b>先懂幾個名詞：</b></p>
+  <ul class="glist">${D.GLOSSARY.map(([k, v]) => `<li><b>${esc(k)}</b>：${esc(v)}</li>`).join('')}</ul>
+  <p><b>收入來源有哪幾種：</b></p>
+  <ul class="glist">${Object.values(D.INCOME_GUIDE).map(g => `<li><b>${esc(g.title)}</b>：${esc(g.what)}${esc(g.earn)}</li>`).join('')}</ul>
   <p><b>交易所：</b>輪到你時可以買賣台積電、0050、0056、美股、比特幣、以太幣、黃金、美債。每回合播放一天的真實行情（漲跌放大 2.5 倍代表一個月），頭條新聞就是漲跌的原因。有配息的標的，配息算被動收入。台股習慣：漲是紅色、跌是綠色。</p>
   <p><b>小心詐騙：</b>「保證獲利」「穩賺不賠」的投資卡是詐騙，買了錢就拿不回來。</p>
   <p><b>借錢：</b>銀行借款以 1 萬為單位，每月利息 ${D.BANK_RATE} 元。付不出每月支出會破產：資產半價賣給銀行、停 2 回合，還是付不出就出局。</p>
@@ -228,17 +232,38 @@ function boardHTML(ring) {
 }
 
 // ---------- 卡片 ----------
+// 新手說明框：預設打開，玩家收起後記住（熟手不用每次看）
+function guideHTML(g, c) {
+  if (!g) return '';
+  const open = localStorage.getItem('fr_guide') !== '0';
+  let ex = '';
+  // 用這張卡上的數字再講一次，新手比較好懂
+  if (c && (c.type === 're' || c.type === 'biz') && c.cf > 0) {
+    const loan = c.cost - c.down;
+    ex = `你自己先拿出 ${fmt(c.down)}${loan > 0 ? `，其餘 ${fmt(loan)}跟銀行借（下面的每月收入已經扣掉要還的房貸）` : ''}，之後每個月多 ${fmt(c.cf)} 收入，大約 ${Math.ceil(c.down / c.cf)} 個月回本。`;
+  } else if (c && c.type === 'dip') {
+    const up = Math.round(c.disc / (1 - c.disc) * 100);
+    ex = `現在打 ${Math.round((1 - c.disc) * 100)} 折賣你，價格只要漲回原價，你就賺大約 ${up}%。`;
+  }
+  return `<details class="guide" ${open ? 'open' : ''}><summary>新手說明：${esc(g.title)}</summary>
+    <p><b>是什麼</b>${esc(g.what)}</p><p><b>怎麼賺</b>${esc(g.earn)}</p>${ex ? `<p><b>這張卡</b>${esc(ex)}</p>` : ''}<p><b>要注意</b>${esc(g.watch)}</p></details>`;
+}
+document.addEventListener('toggle', e => {
+  if (e.target.classList && e.target.classList.contains('guide')) localStorage.setItem('fr_guide', e.target.open ? '1' : '0');
+}, true);
 function cardHTML(c) {
   if (!c) return '';
+  return cardBodyHTML(c) + guideHTML(D.guideFor(c), c);
+}
+function cardBodyHTML(c) {
   const T = st.turn;
   if (c.type === 're' || c.type === 'biz' || c.type === 'scam') {
     const col = c.type === 're' ? '#2bb673' : c.type === 'biz' ? '#14b8a6' : '#e0a000';
-    const roi = c.down ? Math.round(c.cf * 12 / c.down * 100) : 0;
     return `<div class="dcard" style="--c:${col}"><div class="hd"><span>${c.type === 're' ? '房地產' : '事業'}・${esc(c.kind === '詐騙' ? '投資機會' : c.kind)}</span><span>${(T && T.card === c) || true ? '' : ''}</span></div>
       <div class="bd"><div class="nm">${esc(c.name)}</div><div class="ds">${esc(c.desc || '')}</div>
       <div class="kv"><div><small>總價</small><b>${fmt(c.cost)}</b></div><div><small>頭期款</small><b>${fmt(c.down)}</b></div>
       ${c.cost > c.down ? `<div><small>貸款</small><b>${fmt(c.cost - c.down)}</b></div>` : ''}
-      <div><small>每月現金流</small><b class="${c.cf > 0 ? 'up' : ''}">+${fmt(c.cf)}</b></div><div><small>年報酬率</small><b>${roi}%</b></div></div></div></div>`;
+      <div><small>每月現金流</small><b class="${c.cf > 0 ? 'up' : ''}">+${fmt(c.cf)}</b></div><div><small>回本時間</small><b>${c.cf > 0 ? `約 ${Math.ceil(c.down / c.cf)} 個月` : '－'}</b></div></div></div></div>`;
   }
   if (c.type === 'dip') {
     const a = st.market.assets[c.k];
@@ -415,7 +440,8 @@ function marketHTML() {
     : `<a>${esc(n.title)}</a>`).join('') : '<p class="small" style="margin:0;color:var(--muted)">這天沒有抓到相關頭條。</p>';
   const rows = Object.entries(m.assets).map(([k, a]) => {
     const held = p && p.inv && p.inv[k] ? p.inv[k] * a.price : 0;
-    return `<tr><td>${esc(a.name)}${a.yield ? `<br><span class="small" style="color:var(--muted)">年配息 ${Math.round(a.yield * 1000) / 10}%</span>` : ''}</td>
+    const g = D.guideFor(k);
+    return `<tr><td>${esc(a.name)}<br><span class="small" style="color:var(--muted)">${g ? esc(g.short) : ''}${a.yield ? `・每年配息 ${Math.round(a.yield * 1000) / 10}%` : ''}</span></td>
       <td class="r">${fmt(a.price)}<br><span class="small ${a.last > 0 ? 'up' : a.last < 0 ? 'down' : ''}">${pct(a.last)}</span></td>
       <td class="r">${held ? fmt(held) : '－'}</td>
       ${mine ? `<td class="r"><button data-a="mbuy" data-k="${k}">買</button> <button class="bad" data-a="msell" data-k="${k}" ${held ? '' : 'disabled'}>賣</button></td>` : ''}</tr>`;
@@ -427,6 +453,9 @@ function marketHTML() {
       <p class="small" style="margin:0;color:var(--muted)">現金 ${fmt(p.cash)}。按「賣」會賣出上面填的金額；填「全部」就整筆賣掉。</p>`
       : '<p class="small" style="margin:0;color:var(--muted)">輪到你的回合才能買賣。</p>'}
     <table class="mk"><tr><th>標的</th><th class="r">價格／漲跌</th><th class="r">我的持有</th>${mine ? '<th></th>' : ''}</tr>${rows}</table>
+    <details class="guide"><summary>這些投資是什麼？（新手看這裡）</summary>
+      ${['stock', 'crypto', 'gold', 'bond'].map(k => { const g = D.INCOME_GUIDE[k]; return `<p style="margin-top:8px"><b>${esc(g.title)}</b>${esc(g.what)}${esc(g.earn)}${esc(g.watch)}</p>`; }).join('')}
+    </details>
     <p class="small" style="margin:0;color:var(--muted)">起始價格是真實收盤價${m.live ? '（比特幣、以太幣是開局時的即時價）' : ''}，之後每回合照一天的真實漲跌 × ${D.MARKET_AMP} 變動（一回合代表一個月）。資料更新：${esc(m.updated || '－')}。新聞連結開在新分頁。</p>
   </div>`;
 }

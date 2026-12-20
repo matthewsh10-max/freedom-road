@@ -130,3 +130,9 @@ td button { min-height: 36px; padding: 4px 10px; font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 .result { background: #fff3d6; border-left: 4px solid var(--gold); border-radius: 8px; padding: 8px 12px; color: #4a3b12; font-size: 15px; display: grid; gap: 4px; }
+
+.guide { background: #eef7ff; border: 1px solid #b8dcf7; border-radius: 10px; padding: 6px 10px; color: #1d3550; font-size: 14px; line-height: 1.5; }
+.guide summary { font-weight: 800; cursor: pointer; color: #1b6fb3; }
+.guide p { margin: 4px 0 0; }
+.guide p b { display: inline-block; background: #1b6fb3; color: #fff; border-radius: 6px; padding: 0 6px; margin-right: 6px; font-size: 12px; }
+.glist { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; font-size: 14px; }
