@@ -1,8 +1,8 @@
 // 自由之路：畫面與操作
-import * as E from './engine.js?v=202612202003';
-import * as D from './data.js?v=202612202003';
-import * as L from './life-data.js?v=202612202003';
-import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612202003';
+import * as E from './engine.js?v=202612210112';
+import * as D from './data.js?v=202612210112';
+import * as L from './life-data.js?v=202612210112';
+import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612210112';
 
 const $ = id => document.getElementById(id);
 const app = $('app');
@@ -319,8 +319,9 @@ function eventsHTML(T) {
 }
 function lifeCardHTML(c, cash, mine) {
   const career = /^C/.test(c.id);
-  const head = c.id === 'MARRY' || c.id === 'BABY' ? '家人' : career ? '職場' : '人生';
-  const col = c.id === 'MARRY' || c.id === 'BABY' ? '#ff8c42' : career ? '#0ea5e9' : '#b7791f';
+  const tgi = /^G/.test(c.id);
+  const head = c.id === 'MARRY' || c.id === 'BABY' ? '家人' : career ? '職場' : tgi ? '人生・健康事業' : '人生';
+  const col = c.id === 'MARRY' || c.id === 'BABY' ? '#ff8c42' : career ? '#0ea5e9' : tgi ? '#0f8a6a' : '#b7791f';
   return `<div class="dcard" style="--c:${col}"><div class="hd"><span>${head}</span></div><div class="bd"><div class="nm">${esc(c.title)}</div><div class="ds">${esc(c.desc)}</div></div></div>` +
     (mine ? `<div class="btns">${c.opts.map((o, i) => `<button class="${i ? 'bad' : 'pri'}" data-a="life" data-i="${i}" ${c.cost[i] > cash ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>` +
       (c.cost.some(x => x > cash) ? '<p class="small" style="margin:0;color:var(--muted)">現金不夠的選項要先到「我的財報」向銀行借錢。</p>' : '') : '');
@@ -462,7 +463,7 @@ function meHTML() {
     ${p.jobless ? `<p style="margin:0;color:#b0003a">沒有在上班，還要 ${p.jobless} 個月才回到職場</p>` : ''}
     ${p.parental ? `<p style="margin:0;color:#1b6fb3">育嬰留停中，還有 ${p.parental} 個月</p>` : ''}
     <div><h4>收入</h4><table>${rows([[p.retired ? '薪水（已退休）' : p.parental ? '育嬰留停津貼（8 成）' : '薪水', fmt(E.salaryNow(p) - (p.parental ? 0 : E.extraPay(p)))],
-      ...(p.extra || []).map(e => [`${esc(e.why)}（還有 ${e.m} 個月）`, `+${fmt(e.amt)}`]),
+      ...(p.extra || []).map(e => [`${esc(e.why)}（還有 ${e.m} 個月）`, `${e.amt >= 0 ? '+' : ''}${fmt(e.amt)}`]),
       p.retired && p.pension ? ['勞保老年年金', `+${fmt(p.pension)}`] : null, p.retired && p.annuity ? ['勞退月退休金', `+${fmt(p.annuity)}`] : null,
       p.ub ? [`${esc(p.ub.why)}（還有 ${p.ub.m} 個月）`, `+${fmt(p.ub.amt)}`] : null,
       E.allowance(p) ? ['育兒津貼', `+${fmt(E.allowance(p))}`] : null, p.spouse ? ['配偶分擔家用', `+${fmt(p.spouse)}`] : null, ...assetRows])}<tr><td><b>總收入</b></td><td class="r"><b>${fmt(E.totalIncome(p))}</b></td></tr></table></div>

@@ -1,6 +1,6 @@
 // 自由之路：規則引擎（純函式，房間狀態是一個 JSON 物件）
-import * as D from './data.js?v=202612202003';
-import * as L from './life-data.js?v=202612202003';
+import * as D from './data.js?v=202612210112';
+import * as L from './life-data.js?v=202612210112';
 
 const U = D.BANK_UNIT;
 
@@ -192,7 +192,7 @@ function startGame(s, now, market) {
   s.decks = {
     small: shuffle(s, t.small.map(c => c.id)), big: shuffle(s, t.big.map(c => c.id)),
     news: shuffle(s, t.news.map(c => c.id)), splurge: shuffle(s, t.splurge.map(c => c.id)),
-    life: shuffle(s, L.LIFE_CARDS.map(c => c.id)), career: shuffle(s, L.CAREER_CARDS.map(c => c.id)),
+    life: shuffle(s, lifeCards(s).map(c => c.id)), career: shuffle(s, L.CAREER_CARDS.map(c => c.id)),
   };
   s.outerOwner = {};
   s.market = buildMarket(s, market);
@@ -712,7 +712,8 @@ function checkRetire(s, p, ev) {
   const lump = p.pension ? 0 : insured(p) * yrs;
   if (lump) p.cash += lump;
   p.retired = true; p.jobless = 0; p.ub = null; p.extra = []; p.parental = 0; p.aiRisk = 0; p.selfRet = false;
-  say(s, ev, `${p.name} 滿 65 歲退休了！薪水停了，${p.pension ? `改領勞保老年年金每月 ${fmt(p.pension)}（年資 ${yrs} 年）` : `勞保年資不到 15 年，一次領 ${fmt(lump)}`}，勞退帳戶 ${fmt(p.retAcct)} 改成每月領 ${fmt(p.annuity)}`);
+  const hb = healthOf(p).reduce((t, a) => t + a.cf, 0);
+  say(s, ev, `${p.name} 滿 65 歲退休了！${hb ? `薪水停了，但健康事業每月 +${fmt(hb)} 照常進來；` : '薪水停了，'}${p.pension ? `改領勞保老年年金每月 ${fmt(p.pension)}（年資 ${yrs} 年）` : `勞保年資不到 15 年，一次領 ${fmt(lump)}`}，勞退帳戶 ${fmt(p.retAcct)} 改成每月領 ${fmt(p.annuity)}`);
   p.retAcct = 0;
 }
 
@@ -742,6 +743,7 @@ function bookMonth(s, p) {
   p.extra = (p.extra || []).filter(e => --e.m > 0);
   if (p.care > 0 && --p.care === 0) log(s, `${p.name} 照顧長輩的這段日子告一段落`);
   if (p.checkup > 0) p.checkup--;
+  if (p.healthy > 0) p.healthy--;
   if (p.jobless > 0) { p.gapM = (p.gapM || 0) + 1; if (--p.jobless === 0) backToWork(s, p); }
   p.kids = (p.kids || []).map(a => a + 1);
   const grown = p.kids.filter(a => a >= 22 * 12).length;
@@ -800,8 +802,9 @@ function randomLife(s, p, ev) {
   const age = ageOf(p), R = L.RISK, C = L.COST;
   if (rand(s) < R.red(age)) { const x = pickW(s, L.RED); forcedPay(s, p, x.amt, '紅包'); say(s, ev, `${p.name} 收到喜帖：${x.who}，包紅包 -${fmt(x.amt)}`); }
   if (rand(s) < R.white(age)) { const x = pickW(s, L.WHITE); forcedPay(s, p, x.amt, '白包'); say(s, ev, `${p.name}：${x.who} -${fmt(x.amt)}`); }
-  if (rand(s) < R.sick(age)) say(s, ev, `${p.name} 急病住院 5 天，病房差額和自費項目共 ${fmt(C.sick)}` + covered(s, p, 'med', C.sick, '住院費'));
-  if (rand(s) < R.major(age) / (p.checkup > 0 ? 2 : 1)) {
+  const hk = p.healthy > 0 ? 0.7 : 1;
+  if (rand(s) < R.sick(age) * hk) say(s, ev, `${p.name} 急病住院 5 天，病房差額和自費項目共 ${fmt(C.sick)}` + covered(s, p, 'med', C.sick, '住院費'));
+  if (rand(s) < R.major(age) * hk / (p.checkup > 0 ? 2 : 1)) {
     const cost = p.checkup > 0 ? C.major / 2 : C.major;
     let t = `${p.name} 檢查出重大疾病${p.checkup > 0 ? '（有做健檢，比較早發現，花費減半）' : ''}，自費藥物和手術共 ${fmt(cost)}` + covered(s, p, 'med', cost, '醫療費');
     if (onJob(p)) { p.jobless = C.majorJobless; p.reSal = p.salary; t += `，要請假治療 ${C.majorJobless} 個月沒有薪水`; }
@@ -832,9 +835,16 @@ function randomLife(s, p, ev) {
   });
 }
 
-// 人生與職場卡
+// 人生與職場卡（泰瑞版多了健康事業相關的人生卡）
+const lifeCards = s => (s.settings.theme === 'tgi' ? [...L.LIFE_CARDS, ...L.TGI_LIFE_CARDS] : L.LIFE_CARDS);
+const healthOf = p => p.assets.filter(a => a.kind === '健康事業');
+function grantHealth(s, p, id) {
+  const c = theme(s).small.find(x => x.id === id);
+  p.assets.push({ aid: s.nextId++, type: c.type, kind: c.kind, name: c.name, cost: c.cost, down: c.down, mortgage: c.cost - c.down, cf: c.cf, base: c.cf });
+  return c;
+}
 function drawLife(s, p, deck) {
-  const all = deck === 'career' ? L.CAREER_CARDS : L.LIFE_CARDS;
+  const all = deck === 'career' ? L.CAREER_CARDS : lifeCards(s);
   for (let k = 0; k < all.length * 2; k++) {
     if (!s.decks[deck] || !s.decks[deck].length) s.decks[deck] = shuffle(s, all.map(c => c.id));
     const id = s.decks[deck].shift();
@@ -868,6 +878,15 @@ function lifeChoice(s, p, c) {
     case 'C2': L1.desc = `表現被看見，升遷並加薪 8%（${fmt(p.salary)} → ${fmt(Math.round(p.salary * 1.08 / 100) * 100)}）。`; break;
     case 'C4': L1.cost[0] = 20000; break;
     case 'C5': L1.cost[0] = 25000; break;
+    case 'G1': {
+      const hb = healthOf(p).reduce((t, a) => t + a.cf, 0);
+      L1.desc = `爸媽住院要開刀，出院後要有人照顧 1 個月。上班族請假就沒有薪水，請看護一天約 2,800 元。` +
+        (hb ? `你的健康事業收入每月 ${fmt(hb)} 不用打卡，請假陪爸媽的時候照常進來。` : '如果有一份不用打卡的收入，就能安心請假陪爸媽。');
+      L1.cost[1] = 84000; break;
+    }
+    case 'G3': case 'G4': L1.cost[0] = 8000; break;
+    case 'G6': L1.cost[0] = 15000; break;
+    case 'G7': L1.cost[0] = 2000; break;
     case 'C6': L1.desc = `接下來 3 個月可以加班，每月多領加班費 ${fmt(Math.round(p.salary * 0.15 / 100) * 100)}。但連續加班，有 2 成機率累到掛急診。`; break;
   }
   return L1;
@@ -903,7 +922,7 @@ function familySquare(s, p) {
 
 function doLife(s, p, i) {
   const T = s.turn, c = T.life;
-  i = Math.max(0, Math.min(c.opts.length - 1, i | 0));
+  i = (i | 0) < 0 ? c.cost.indexOf(Math.min(...c.cost)) : Math.max(0, Math.min(c.opts.length - 1, i | 0));
   if (c.cost[i] > p.cash) throw new Error('現金不夠，可以先向銀行借錢');
   const ev = [];
   const r100 = x => Math.round(x / 100) * 100;
@@ -945,6 +964,29 @@ function doLife(s, p, i) {
   else if (id === 'L10') { if (!i) { p.cash -= 12000; p.checkup = 12; say1('做自費健檢 -1.2 萬，一年內重大疾病機率與花費減半'); } else say1('這次不做健檢'); }
   else if (id === 'L11') { if (!i) { p.cash -= 40000; p.exp.living = Math.max(0, p.exp.living - 600); say1('做近視雷射 -4 萬，以後每月少花 600 買眼鏡和隱形眼鏡'); } else say1('繼續戴眼鏡'); }
   else if (id === 'L12') { if (!i) { const a = Math.floor(p.cash * 0.5); p.cash -= a; say1(`照著轉帳，被騙走 ${fmt(a)}！公務機關不會打電話要你轉帳`); } else say1('掛掉電話打 165 查證，是詐騙'); }
+  else if (id === 'G1') {
+    const hb = healthOf(p).reduce((t, a) => t + a.cf, 0);
+    if (!i) {
+      if (onJob(p)) { p.extra.push({ amt: -p.salary, m: 1, why: '請假照顧爸媽（無薪）' }); say1(`請假 1 個月照顧爸媽，下個月沒有薪水${hb ? `，但健康事業每月 +${fmt(hb)} 照常進來` : ''}`); }
+      else say1('時間比較彈性，自己照顧爸媽');
+    } else { p.cash -= 84000; say1('請看護照顧爸媽 1 個月 -8.4 萬'); }
+  }
+  else if (id === 'G2') { if (!i) { p.tgiTip = true; say1('去聽健康事業說明會，下次抽小投資會抽到健康事業卡'); } else say1('沒去聽說明會'); }
+  else if (id === 'G3' || id === 'G4') {
+    if (!i) { p.cash -= 8000; const c = grantHealth(s, p, 't1'); say1(`開始經營健康事業「${c.name}」-8,000，每月被動收入 +${fmt(c.cf)}，之後團隊還會成長`); }
+    else say1('先繼續觀望');
+  }
+  else if (id === 'G5') { const hs = healthOf(p); hs.forEach(a => { a.cf += 300; }); say1(`老朋友持續回購，${hs.length} 筆健康事業每月各 +300`); }
+  else if (id === 'G6') { if (!i) { p.cash -= 15000; p.healthy = 12; say1('全家一起運動、吃得均衡 -1.5 萬，接下來 12 個月生病機率降低 3 成'); } else say1('以後再說'); }
+  else if (id === 'G7') {
+    if (!i) {
+      p.cash -= 2000;
+      const a = healthOf(p).sort((x, y) => (x.cf / (x.base || x.cf)) - (y.cf / (y.base || y.cf)))[0];
+      const inc = a ? Math.max(0, Math.min(500, (a.base || a.cf) * D.HEALTH_GROWTH.max - a.cf)) : 0;
+      if (a) a.cf += inc;
+      say1(`陪新夥伴辦分享會 -2,000，夥伴留下來了${inc ? `，「${a.name}」每月收入 +${fmt(inc)}` : ''}`);
+    } else say1('這次沒空');
+  }
   else if (id === 'C1') { if (!i) { p.salary = r100(p.salary * 1.15); p.companyM = 0; say1(`跳槽成功，月薪 ${fmt(p.salary)}，年資重新算`); } else say1('留在原公司，年資繼續累積'); }
   else if (id === 'C2') { p.salary = r100(p.salary * 1.08); say1(`升遷，月薪變成 ${fmt(p.salary)}`); }
   else if (id === 'C3') {
@@ -1077,6 +1119,11 @@ function turnAction(s, p, a, now) {
     case 'chooseDeal': {
       need(s, 'chooseDeal');
       const deck = a.size === 'big' ? 'big' : 'small';
+      if (p.tgiTip && deck === 'small') {
+        p.tgiTip = false;
+        const hs = theme(s).small.filter(c => c.kind === '健康事業');
+        return afterCard(s, p, { ...hs[Math.floor(rand(s) * hs.length)] });
+      }
       if (p.intel) {
         p.intel = false;
         T.options = [drawCard(s, deck), drawCard(s, deck)];
@@ -1238,9 +1285,9 @@ export function aiAction(s, p) {
     case 'charity': return { type: 'charity', yes: T.amount <= p.cash - buffer(p) };
     case 'learn': return { type: 'learn', yes: T.amount <= p.cash - buffer(p) };
     case 'life': {
-      const c = T.life, card = [...L.LIFE_CARDS, ...L.CAREER_CARDS].find(x => x.id === c.id);
+      const c = T.life, card = [...L.LIFE_CARDS, ...L.TGI_LIFE_CARDS, ...L.CAREER_CARDS].find(x => x.id === c.id);
       let i = c.id === 'MARRY' ? (p.cash > 300000 ? 0 : 1) : c.id === 'BABY' ? 0 : card && card.ai ? card.ai(s, p, c) : 0;
-      if (c.cost[i] > p.cash - buffer(p)) i = c.opts.length - 1;
+      if (c.cost[i] > p.cash - buffer(p)) i = c.cost.indexOf(Math.min(...c.cost));
       return { type: 'life', i };
     }
     case 'post': {
@@ -1294,7 +1341,7 @@ function fallback(phase) {
   return ({
     dream: { type: 'dream', d: 0 }, roll: { type: 'roll', n: 1 }, chooseDeal: { type: 'chooseDeal', size: 'small' },
     pick: { type: 'pick', i: 0 }, deal: { type: 'pass' }, charity: { type: 'charity', yes: false },
-    learn: { type: 'learn', yes: false }, life: { type: 'life', i: 9 }, obiz: { type: 'obuy', yes: false }, odream: { type: 'odream', yes: false },
+    learn: { type: 'learn', yes: false }, life: { type: 'life', i: -1 }, obiz: { type: 'obuy', yes: false }, odream: { type: 'odream', yes: false },
     ocharity: { type: 'ocharity', yes: false },
   })[phase] || { type: 'end' };
 }
