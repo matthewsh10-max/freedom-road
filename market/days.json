@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19 23:39",
+ "updated": "2026-12-20 12:37",
  "fx": 33.071,
  "assets": {
   "TSMC": {
@@ -29,13 +29,13 @@
   "BTC": {
    "name": "比特幣",
    "yahoo": "BTC-USD",
-   "price": 1566904.59,
+   "price": 1534767.2,
    "yield": 0.0
   },
   "ETH": {
    "name": "以太幣",
    "yahoo": "ETH-USD",
-   "price": 51742.55,
+   "price": 51118.83,
    "yield": 0.0
   },
   "GOLD": {
@@ -193,15 +193,6 @@
       "GOLD",
       "BOND"
      ]
-    },
-    {
-     "title": "黃金在15個月低位附近企穩，聯準會加息預期抵銷科技股漲勢",
-     "src": "Yahoo 財經",
-     "link": "https://news.google.com/rss/articles/CBMijgNBVV95cUxORjVyblF5ZkJzczI0d2J2ZnhnMkRIVGdiYmo5OUhURU1qVXM4Sk9vOVlrMVVzbUJWWjNRdzA5UTI2SlBWWVY0ZDRKTmVycE5sYWNTaFdVM2xuRGFDUElGVlA5UGQyTWJIcFAwZmk1NnVHYnBkeC1jcnM1ek16bmxnR01TbjFKVlU1YUJLUVJMUjBKMThScm1EOTMya19jLXpLRXlxQUxlOE1mWU1xdFVTUklaR1VKUGpjVXRyZEIwbW9aczVOQjlGLThwZk85NUlfSG1WaVJYbFBzT2EzalJuQTJhY3VPY01EMnhScDVWclRvNFNwVVhvcUpsdlhaME1tbjRfdW9kWExOV1BoSnBtS2hyZXdtRWtXYXdQcGpoZ2Q1Q3RnM0d1WkxFQmpPSm52YWhoa29ma1k5TVNwTUpEWkhZWExqMlJhNUVWNlIzZ05oazFTWmxRNlJvNmVEaEM4WXE5MDdvdVR0Y3FWVEVKcnV1OEp2YkQtREtlVFVjUkJJQnUtbloxamh0VFVYdw?oc=5",
-     "tags": [
-      "GOLD",
-      "BOND"
-     ]
     }
    ]
   },
@@ -258,9 +249,9 @@
      ]
     },
     {
-     "title": "今日黃金價格分析｜今日外匯黃金分析｜今日 XAU/USD 分析－2026年12月1日",
-     "src": "Mitrade",
-     "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPWk9VTXlCZkYzRW5QNHFoekM2Y0lpZnU3QlRPMkVMWHc3U2J2eDR4eFp3bGIzYXpRc1FMY0hmT0ZELV9hT25leUxnVDFveDMzVW00MTdRa1dJQTJzOTlmNVRWMndqaTFyY3I3Yk5EWWFaV2IyVmk5eVMyUUItYjJuX1NRdlkwS3VRVWJrckh5ZlZJUUwyTzJfYjNYNHk?oc=5",
+     "title": "黃金重返5000美元不是夢？低點大反攻後 專家曝下一步目標價",
+     "src": "自由財經",
+     "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1YVjJOLU9WTmp0cjNQekpLS0w5dVphRTBqUllGNTFoSzluQjF1amFaME8xYTRNT2tsZDliSkw5R0lPUW04VUJLWkxRZkRPbFdFZmxkYXFYUFpfRVBUUTVB0gFkQVVfeXFMTmpvZ3MyVHBfeS1Hc3RrWldyb3Bxb0g4NXY3RFY3YXNjWWJfMDJBUGFyelBlNVFNSDZwZ2FUWi0tVXhsQm45UFFSaUFkSUNhN3MweTVTZ2ZSM1JGYnpoZExSNkYtZg?oc=5",
      "tags": [
       "GOLD"
      ]
@@ -327,6 +318,14 @@
      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNcDl0WDhmc0xTM25rVUFER3Q4eC1JUG9nSjE5cTluVUNGV0tEVnZEbjJsZlBlcGtCNDhkSnBFeENqNEZKcDVSVHlVR1hQMERNYmN2NlFHaEdxNnFUUDZmNHV3SEV4V0xXZWc3SHU3UHlsc19vaTZNdTB1bjNiNWtldFRnMVA4SjJjY0NlMU9pTHg1RzlTcW1VMQ?oc=5",
      "tags": [
       "GOLD"
+     ]
+    },
+    {
+     "title": "以太幣ETF贖回量驟減99.6%，Glamsterdam測試網定12月15日上線",
+     "src": "BigGo 財經",
+     "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE10MHo3UWZxck8tQ0FDSmI4VXI0REFHVE9QeHYwdm1aQmt0WWQyNDNtaEtqQmJoelB4NlJOdVg4OXQ4bUxqY3duUnZGVDFBMXJ6b3RwSG1nYnVjMkNiSmo5cHFVN0FYRXhXS2NEYkEwandXSzg3WlZRd0R3?oc=5",
+     "tags": [
+      "ETH"
      ]
     }
    ]
@@ -402,12 +401,11 @@
      ]
     },
     {
-     "title": "00983T 配息、成分股與特色全攻略：一文解鎖「台股＋美債」全年有息新配置！｜豐雲學堂2026 年 12 月",
-     "src": "永豐金證券",
-     "link": "https://news.google.com/rss/articles/CBMixgNBVV95cUxNTzh3SHdBaklNUjh2WEFGZ2REQ3dRWUQ4cFRlTk1qaUlJSkdBTVdKaURjck1nbndCOG5TYkh5OEplLVpLdF81VUI1MFdTYklaTUY1SDlGckZWTXl2VzRUVkFlV2wwWkpPY3JzbUVQWV9aUFQyZUcxaDlzQ0xlUlFiYmw2eHdxQWRscHlTYlMwbkJNMk1PS3cwSnk0elRSSXVPc3JhTG5LejFTT2NFN2tSSUs5WE5YYUhxWHJDNUxfRWhDbHRhTU80cmsxV0gxZkp3eWNtNXZPTlZNblliZTJzc09ady1lc2xXUDNSUlhxYlVjVVFxZU5vZ3VGcGVwVU9wekRnM3NPWnBkZHgxeW9iN3pkMnlYWDNTZlpTN3lONUNrVFNaam5BbmZEa3hEbHY5UW1uRkpqY1JYc0ZDejRXY2N0TENKcS1SVzNEaW9wRDZIWXdHRHV5TWVLTE5lSnZBdmpQZmFxRlVtaWFSNHkyRGpnSDVMWHBhT0JSY2JUYkdCZ1BCVzBQaF94c1REOTM3LUJWbWh4a2ZuNnVPQno0cU1mOEt5R0pBNVNoNUh0ZkpWcE5Ba0lpT1c0UTF5T294eWxaUEFn?oc=5",
+     "title": "反彈行情真的沒了！台股重挫1,079點 陳嘉偉預告下週加速下跌、年底恐爆「血腥聖誕節」",
+     "src": "Yahoo股市",
+     "link": "https://news.google.com/rss/articles/CBMitgNBVV95cUxPSDcxNUdQYTBNaXdwbFU4d3pVUFd5M1FVcVNjcTV3UzdjX3NCdC00NTg2SU1zd1hoaUlJRGVSNXlxRnRUbEVtVEs3czNhQ0hMbHB1UTZOZ25vSnJkX0ltYlpLMUo1YkQ3bG9ES1g3VWlHWGwtX0xDS1lrYWhHMjJiM3BwSC1tY1pCZFpid3JYR2dwZVVzelNDNW1SWW9oQkFNMHpKbHNJZGctakxpa041cVB1enJrQ0dObHZWV3V3ODVzQm43bVU3NFVuMmRwMmkyTmRHMExZT3ZOOGZPR1BmU3FZTDQtQ3BpLUo3cXlDc0s4RlBfS09aZVZ5RENuajBuQ0p6Z05Jc0V5aUlhLXFXVWdpRkhHaGwycVRDekJRRUo1Qnpmc3dxQUFrZnZHU2piaFJLazdGSnRfNUlHT2wxaXFuc19GVllYUFFFMjMyb1lvSXpwVVBsZEpnUmo5NGE3OVk0a2RuWnFxNmVzTjBGTWp1N25hVW81NkJGbTVrR3I3d0dKUzNNNzNxTGtiT3lFa2Q3dVBuQkcyNVZJNTROLWEzOG5SVjRXLUFDQ0JRR1I1dnotRHc?oc=5",
      "tags": [
-      "E50",
-      "BOND"
+      "E50"
      ]
     }
    ]
@@ -426,25 +424,26 @@
    },
    "news": [
     {
-     "title": "台積電亞利桑那廠僅佔產量10％ 美半導體供應仍依賴台灣",
-     "src": "自由財經",
-     "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5ScGZRZ3diY2VQajdqTDBnUUVlYTQ0ZWtQU21vMlZsbUhMZklZSTR2dFd6NmF3ZjVfUGpHUGRkeW9GUDlNTll5emJhMF8zNGRVc01yZnJZRlFGUmJ2eEVn0gFkQVVfeXFMTzJNX1o2WTlmT1hHNWs0QmtRaWF1ZGplVld2NnVhNWZHVVpfT3VIQ09QcHdOZENfaFNLNXIxVVdBLW41eHh2SmMwbnI0WDNYaEpGdVJZU0FBSTkwaEFYX0thOGpnUA?oc=5",
+     "title": "美股四大指數全數走低！與SpaceX合併案告吹「特斯拉崩12%」 輝達續挫8%、台積電ADR跌5%",
+     "src": "Yahoo股市",
+     "link": "https://news.google.com/rss/articles/CBMiwgNBVV95cUxPQjFuaEJqcVJybEc4WXktOG40aXUwVnJ5MjNBeDVhSWJneVk0MlRZNnNDQmxMQjR6UmQ5Z1phN01KTjczQTdSazNwRjVLV2FrLTB1U3BXbmd3MEo3MEIyLVVvT2tTc1BJT1hoWV92NlJwY2NGS3hsVTB0b0tBbUJJU25BYlRLYkk4Tmx6MUlQaVlXeVMwVDJfRk80UmhMcGpxVDdZNnVtUUgxV3BHeFc0UDhIQ1IxNC1xTUdtVmxFN0N0aV9LdnpmeGhuR1hJaHo3Z1NJR0k3VXJCZHN0aWFTWloxekxEVUYwanFGUG5fcFlZQUJmTmRLNVZZdEN5ZW9MN3ZEaTViOHRUVWpwTDBWM1pUT3BSQmdBQnl1MF8xQksteFZrVHZQdmIyVFI0YVJGYnlnUTM3MGdGUy1qa3hkMklkRVJaRy1HWTVkbWQ3UWk4R2tmWU5GUHdZY2RVZ0hIZlBOVVJ4anNUVkVseUVieDRZMERYZ2pGYlRPQ09WeU01eXNDYVBMelFDX3Y3VXB4UmtEUlFNRnY0Ul9ueXlZMXhia3gtYUJTczVJU3ktM1h4TjItY0pyOTlicnNsMVRZbWc?oc=5",
      "tags": [
-      "TSMC"
+      "TSMC",
+      "SPX"
      ]
     },
     {
-     "title": "外資僅賣107億！台股暴跌2077點 內行人揭心酸關鍵",
+     "title": "台股暴跌2077點後今反彈！陳重銘已砸295萬買進「這檔」100張 抗跌關鍵藏在金融股配置",
      "src": "Yahoo股市",
-     "link": "https://news.google.com/rss/articles/CBMivwJBVV95cUxPeGNNU196NXZuMmZ4Y09NMUdGVVVPZnVlTFhmWllrS1BLcm1MZExIYzh5RHFteHZTSk9JTDZrdngxQVBMckhQV2ZBdkgxQl9JWi1hckVLeTVwcEZoS0owYk9pVVhFNm5NOHp4OTBNdVhrcC1lT1lxb0ZKQmVXQVp5RVdIY3B1OWl3ZXMya0gwSk1IY3BhWWY1Nko4RHNhUVFLb0NuNTZNQlJqaVR2RVZPWktzLWpmTGNibV9wcE9EbnVmSUxQa2w4TWxMZXo4dzduNjVwSG1VSmpRUGpHU3ZMVDVBYkViUVg4SXVnUTFNLUNIWXZmTXNYUlNvX3lwUVJHMHNBOV9TeDlIUXJxdm5VYTlyWGI4c1Q1NEV2aHFnaldtdFpVOWpxZHZnRTgxREYzZGxkeGw0YVR3TVEyQVlz?oc=5",
+     "link": "https://news.google.com/rss/articles/CBMi4gNBVV95cUxNSHRMZXAwMGlwNXU1N05iWHhhaFZLWGdTelJDMlVGQ0N1ZkxQVUc2UERlUEZkLWpYZTJXVkJiUGVZMDRIQUNhanZkbUsyTS12eEVXWkhQMzk1bmt1b3ZXZEU0RjIxb2JaYW15T2Z2ZXl0cUYwU0tncmR6QkJpUjJQb3N5bGtjbi0wQzRHbXVKQ3g4Sm9WY2g4RG1JdG5rTjE3b09YdXBSUjdJbGJWUC01RG9oV1pDMG1VSTJhemtOZTZtSS0yeUYzMHlBalg4RXd0dnBsRzlPRkprbDc2M2VvNEZPOVRxTGFTZ1JNeXNVamJFZEhKTEJjWTJuUlpvd3BjNEYwbVJrbS1JdjQ3RTJfNmtrUUhDOVF4eW4tRVVMYkhwRTkxMnlTNlpmcTZwa2Y4V2xCT0hVbzdoeV9JcF9aRkNpakhHWUQzOFdjYmQxR1RkTFZYUndiaUMySTM2Qk1QXzhrNDBoRzBjMDNPOUgxQ3VfSHZjbDVFc1g2NUhkS3pFQ0VjcnZnYmZyYzRYeXllR1ZCb0xlTng5dmRGQjhXVVcwUVFmdjhmNVZhcWliajRpZkxGcWdtaGxhNG1lano2SmNfc0tGSUI1VzVNQ3JPUnBmc0Jad0FoN0R2WmhuU1p5Zw?oc=5",
      "tags": [
       "E50"
      ]
     },
     {
-     "title": "恐慌指數已到歷史水平 比特幣崩盤是危還是機？",
+     "title": "比特幣大跌只是配角 華爾街正掀起新一波賭博式投機熱潮",
      "src": "Yahoo 財經",
-     "link": "https://news.google.com/rss/articles/CBMizwJBVV95cUxPQ01DeGpORDNJVGRtQm5SQ1JZUmxENV84ZmFJRHg3NkdmcGtLaE9fTU9QcVZkbnktOWl5ckszdkpMWkZha3Q0NVZncFpFLTJGejE4MU1YYTBQaThick5ueURVXzJ6bE9NUTlqX3BYb0p3OGhhN1d1eEdfREFWTHNFUVc5MmtocDZMSlM2aVlaXzBfTUdPcnZSbmx3VGFTNUMyazV0Y0p4VUFUNS1GQ0RCcHJWM2l2MklTb3hOejZLZ2YtdFlLYllTeVB6YjJEYlpBYUxSeHo2d05fNlZkRXJZZjRJRm9TelhwRkxoZlYxeVVuMEpSdEFfdEVnSUdrU3ZaNEdMdjBuQU9rVlU5SzJmb3NEVjVnYmJQUTgyMy0xVWJGU1RWZHhQWHdUVVRjc0Z0UkR4MW05bXBGdEs2cDNZTEJLeS03LWJzSGxjcy1Jbw?oc=5",
+     "link": "https://news.google.com/rss/articles/CBMigANBVV95cUxPUTlFUUFKYUlySDZqME54MjVBN0NYTGFnWGdIYVI0SEhOVElDT0IyR0hwZE1Dc21UdjNZdWR6V3EyWTBONTZNNTY2aFZaLTA0bTcwdzhYNjhRQ2JTZkhLSVctN2hwbFZ4b2gxVVBZSzhqSm1qNGVnLWdUaXU5dlZQV0lUa1cwVmd1YTBsTlRSVzRqSV82WFFZUjRuTGdmRmZ2elNTdzZETlJWUWhUVWhCX0hZcmNEMndJaTlfY0hmNUowZW5WQ3NEcG53N2VXeDQ2Z1pXc0o0ZGN4SXhIS0Uzd3BlbENJZ0N1YkNjeDNKaUF2VEtXczd0LWhDOGhoTGNRVnNYYWV0TmI0YVlNUnBzbWJCYXAtOG5vT0J4WFV6MnVsMFpSZmVVaGJ1Z1VUT3ByLTV2d0hBZnV5Vkx3ekVEOHZUOEVOdC1HNFlHbEw3Z1MyZnFtRDM5dTdkYkJ4d2MxT1RCNDE3V0MyeWpQV2gwWlIzcEFROXBIYU5WWFM5eWk?oc=5",
      "tags": [
       "BTC"
      ]
@@ -473,9 +472,9 @@
      ]
     },
     {
-     "title": "張忠謀不認為台積電是「保台矽盾」！談海外設廠因台灣缺電 赴美實際成本全說了",
+     "title": "台積電押寶除息失靈！盤中跌破逾一周最低價 2100元保衛戰開打",
      "src": "Yahoo股市",
-     "link": "https://news.google.com/rss/articles/CBMi9wNBVV95cUxNakJBaEc4Z3E0dWlFUGxrcDVVd1lhUmtxd1Fac2QwR3FhY2doaWVzRFA5WG1OR1B1T1g3THJBaU1LWWJLTjJXQ2tySnRNYThMaUlZQzlCT1lNU3U5dUtaYkZFWGRmQmNnVmFMWlItdVp6ZUp4RWdTSnRhMjQ0cVAxazhoaFhUQVR2QkZwelp5Zy1HY0I3QjJNYi1Zdno0WTJuTHNYeDlFam5RZXBFMkF6dm4wMVN0VmxkSDRJZ1poWDJoTnBVeUFFYTQ5Zk1wTUc4MFJfYkF3YXItc0Nkdm4yWGxqNnNTeFNrODBZTWFFR3FQdHpfWXFjazE1dEwwTlZTY2pwX0RpRUpFMVVBOUVtdWVDeDFiVlg0YVZsSENxaTVUU19qOG9hNkhmcmRMbVhIUVRwQm9OZlFUX19wTGpHc1RXRWlLNzRSWUNheGk1U1N5UGpvMFhPd3BlcmF6ODBCMU91bHFGUmtPZm5HZ3hTWjlBVXIxZFNyZ3JFMzVBd1VoZVZpeVc2UHUyd2pzWHlVUk43RGZOYmRiWUd0M0kzZFlwQWxfak1OZlFOSnlvWHVMZGhBVnl2RnlNaHpzRTIxQXZRaXNYVW5fb2RTeUdPMzdfUGdKMy1IMTgxVzg1N1ZCeGFhV1l3T1QtYlZSVHRReW1vcU9SQQ?oc=5",
+     "link": "https://news.google.com/rss/articles/CBMimgNBVV95cUxPZ0VKUjlTZWFTYXp5LW51RmM5TlVZbDFtT3lHMWtrM2VtZldMWjRjYkNTSlE1QXhZSjRvVTBtbzlNal9sMXpsSHk1T0V5eGJDZ3ROSllwWGJ6S1paQy1fZ29RNmhqNUtvdS1QTEczdmdfSG5YbUpzR1E3dWV6OGE0eFIyTEZwU0IwMnhSdTRLNDdzbVNPM1hPeDljX3lkb1VZYW02aUI0VjNtbXVVQmQzMExuRVY3dXdFTXBvazlUN092LXRmVE9VaW9yVVAtUW9Zc2U0NzA3aGpSWEVSRU4xMWYwLTg5NjN0ai1QMHlzMWhJLWxkOTZ5eGozVGNsWmxtT0Q3TjB5NFN1ZnhMcGs1U2kwYVhJSHJBMzAzYm9EdGlLaUhERlk2RnZ2c2VKQlpxd2RSSk9JeF9Fa3ZYRWZfMGUwYXlxSnRzeEUzeFFucmp5bF9MTmRIMkFkcUd1SUpYVVlSSUdiT2s2b0NSWE1JcF9uTzhYMFBkYmp2bWZ1ZTNVNG5xaXBTZXBNLXFYWDBTWFBIZVFCbjNiUQ?oc=5",
      "tags": [
       "TSMC"
      ]
@@ -591,18 +590,18 @@
      ]
     },
     {
-     "title": "台股重挫原因找到了？分析師：台積電創辦人張忠謀喊台灣缺電很關鍵",
-     "src": "UDN",
-     "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBUeWRFak9XUFhnc2NMOU1jeF9xTS1tc3dNcldhbjdmT3ZUYW96ZUtfMmVEU1JmS2thLWpFTmxrX2tJQ3ZrNVljeVlzLW55NU5B0gFWQVVfeXFMTm5PalJjWnVjRC0yZzNSdl8yQmZPd2FhZnVSUWMxcV8wenFac0hTX2hsUXhsSTBRSWQyR0o1TnJrd3AtanlJa3pXUlFYUXl6NzNzNFFRZEE?oc=5",
+     "title": "〈台股盤前要聞〉台積電11月營收5619億元寫同期高、技嘉回應AI伺服器轉運風波：合法合規、違規依法追究",
+     "src": "鉅亨網",
+     "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE16QXBlaHRoRVRqVFZ5ZlJ2ZkM5ZWU1SHloYlFiZlBZOXYzeXJNRWdqdnhZTHBxV1FfS0hnUXA1MzU1RThnbWFHeThoWDAtNTQ?oc=5",
      "tags": [
       "TSMC",
       "E50"
      ]
     },
     {
-     "title": "2026高股息ETF績效與配息雙榜揭曉！5檔跑贏大盤，這檔ETF全年殖利率衝破17%",
-     "src": "鉅亨網",
-     "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFBmMTVaSXkzS2dqeXNKSFVCRGpGMUF1RjJlVzhycDNvenB6NENVdUR2ZDF0NkV2LXVjYVJWQ0dya2JyVWppSDhoNi1GOEw1b0cyTTdN?oc=5",
+     "title": "鎖定企業獲利成長紅利 這檔高股息 ETF 後市有看頭",
+     "src": "UDN",
+     "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9pTGp0amlxTlRjV24tYjdTSzIxNExWTkRNSTQyTFdBMkttc0hxVUE5WnNvaFFDc0J3VzcxaWtJREowbnB5YWZ4UUZnZ3RkVG9JMmtF0gFYQVVfeXFMTW1EUnVMRUhHRmx4ZkNBLXpXeDc3Z0pzVVhTdUFZWnQ4Q0I2Y2I4azc1SjJBdl9OZ255MHROVDRmczBFZjFrSzIxRjlwNHVBaEtIQ0poVzBOcA?oc=5",
      "tags": [
       "E56"
      ]
@@ -623,11 +622,10 @@
    },
    "news": [
     {
-     "title": "悅盈：12.14比特幣以太坊晨間分析及策略 謹防收線後的沖高",
-     "src": "鉅亨網",
-     "link": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE1UcHh0UmNobW9QNEhUd240dndncVZxVUV4RkJvOVhqcVE4SUliNUk3SVhtVWU0V3RRUkVQMkdzSE5nNUp5QVhjNVZYMA?oc=5",
+     "title": "盤中速報 - 以太幣經典大漲9.29%，報5.06美元",
+     "src": "TradingView",
+     "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE51U2FXMXlNT20yU2dncGlHc3dhZ2trSVVKOXMyaGZocTZ2WE9taGlNSlkzX01Qbndnc0I3YTBfN2RmQnVKbWE5SklIU210Z2w0WUVyVlBwMnp6Y2RfQzU1b3hSLXA?oc=5",
      "tags": [
-      "BTC",
       "ETH"
      ]
     },
@@ -640,11 +638,12 @@
      ]
     },
     {
-     "title": "趁「2000元保衛戰」上車台積電的人贏了！近3萬名股東 一張最多賺7萬元",
+     "title": "台股見紅仍一度摔破37K關卡！杜金龍揭35442點最後防線 台積電、萬潤等布局曝光",
      "src": "Yahoo股市",
-     "link": "https://news.google.com/rss/articles/CBMiwANBVV95cUxOREg5eXZfamJYbzVwZE9xX0hYSkFvMFNPUHZQTWowdmJfS196cXFfUnZGdTRGQ1IwMThnbHU2cFc5aEtPRXNoN1kzcWdISm9YTjZhZVZmNkg1d2ttRllrLWgtSkxlNlBsZFdzNi1kdDFCdUpfUGItd0VJY05ZZnphMjFyNmlqVGpYNTNiVVZvYkdCU3hBQ094TW1TVkRONlhVMWlQSEsxLU5xeXFVWXpTd3NOOWtYdTcyWF9PMmRZVFpsdmNncmk5OWNhNTdMaHlVMVlaMjNLdEc0M2JXWXpoTFozYnpmUHJLUURHbDRqZ3ZtT1JlcW1Jc0VybXBKNlU4NkhweHMzank0ZTFycGtVNHJzU2M4d0ItaEpTMGhFb2dRdy1FbXZCZlVZRDJ2SmhEMVdpZ0N1QWU0Nl9OdUkxVFhDOVlvaTM2R1JOMFJXbUlBZy1ub2JkeUlpU0xSczRvM3JrVkZmMzZCSWRyOVJDQXpURU5heTRtRTlINFJqemtLS1lPTkRnMGVkZG56V0Rlc01rU2pDOWd1Mk1yenVqOENIYXVtWjg2b3NKb0t4N3ltYWZwSmZRUERlNnNaaUJY?oc=5",
+     "link": "https://news.google.com/rss/articles/CBMixwNBVV95cUxQc0hWeFVBTzM2dHNQempnbVZuUktPM3JjMzZ4STZ1bUwwbGFuTVZPRjZkeTJVY0V4NkpfNVBuc3VkTm5KZ0gxU1pUQ3JPMWlyU1QyYVZuUHRYU0EyQ2QtRGx3TXRPcmhMY2xKRXNydFNGbUxFWkxXNVpyNV8yQWttcUh2ZGc2RXMtZkZTWGZ2U1dMbDdEM3YxWW5pdGVpYlBJbjJTSUFXYTVTMjROU3ZlM3VCblpLbWxVUEMtZ2RvclpZaC1FdTc2QlRkTXN6ZWVPR2dnZXRyczNXd1M0eTh1QVp3ck1pMDA3eUdSSEl2X2VwM2VTRGtRLV9oZkp3UWRmbTR5WVlmVkwtaFZTT2xnbHktLV9yaEllRFBISVlmb2tHTlJ3cDRLb2J2NTI0YkV1bVMxa3A4Y3JjaTZDbThHWHNkRWR3MW5kSDVzSmo1ZUZxazVoTWJNVng0MWMyUjlNMWVQTW1BWnEta0ZoSElsR1g2cWppb3lEbE1ybHlTU09oQU5oWlFpcXl6My1OSUgxLThCZTFDU2U1T3ItWW5FdVk3WGZ2aGdrekZfQ25nX3RJUVp6VFB6MkxTZE9IckN2azJ0WkZnZw?oc=5",
      "tags": [
-      "TSMC"
+      "TSMC",
+      "E50"
      ]
     }
    ]
@@ -672,9 +671,9 @@
      ]
     },
     {
-     "title": "2027 長抱 ETF 推薦！財經專家盧燕俐：別再閉眼存高股息，ETF、基金口袋名單一次看【2027投資趨勢】",
+     "title": "2026高股息ETF怎麼選？配息王、跑贏大盤績效王出列！00929、00878、00918值得存？｜豐雲學堂2026 年 12 月",
      "src": "永豐金證券",
-     "link": "https://news.google.com/rss/articles/CBMimwRBVV95cUxOOXB2cXFfZGlNZ1VZS1Rfbll3bll5bWROa2duUTNnaG9oRkdKYkhCWkV2UTBYM3M1TFBLeC1malJGb0JSaEIxekxJUVNpeDNjaDliUEl5UDBHR3RleWVTWjZ1MUxkRHZVNmFDaDI4QXFfNmFnT005RHEtaVFPSm5fdnZCbWFCYlNmOUMtbnhrTEY4cUNPMDZEajhjTUZtMGthLTBSbWVLalhBUjJCcEZ1REZmV21GTW9HRFNlUGxTZVgxbTZvR3c2QnBraFZaZlhOM21WZ0U4eEN2azVBd1BGYmxvVWNEc1RqaUw1ejZwUlNqd24tXzk2S2dPZ2YwSDFEdVBtdHdwYk5DeTVNR3JDbXF2Wkw0UGNqdG1EQTAxcXI3RmZQampFa2tBUTJuTXUzQTgzVW1reUJuY3FtMmpDQm0xZDRXbUxxX0txbjI1OXdZcmV2TnFzNkhVWVF0TEpiNnU5a09Ra3lSYzNPV3NxbnFTdEExalA4YUtlNF9EdktLcEJETGZ6Zk5MNHAzZjVBRUFBV05mbTUwNDUxZC1yYUJMSFNYdk1rd3hZSVUyTDM2Sl9hS085a3dhbENDTG92aUJDQkwtVUt5ZVpxWnpJT1c4SExyN0owbnRPS3FSQVBJRXFjanRwMmdtQXlCOUhWWktFMlFibG9DbHZWaWw1Qzhjcmp0NGFiYmpBVWNXRzlPd1J6dHNzTlU5Yw?oc=5",
+     "link": "https://news.google.com/rss/articles/CBMivwNBVV95cUxPOEJjTW5mZ2l2cVUzNFZtRVk2d1hlQWVCRGEyZTJkSG1YTVp1YXlOVktSTjNNOTQzdFhkSXljSHVYS0NFTlpLekpsdXJkZ0R3eHJYVXc0aU1yZUJoQVIwNlZEZDNITGhLWkppTjY3X01KQjlyN1Fzc2hCcTVVdklkelRETUR6emVKYWRzOUh5UWs3aXNSWUVIaTY5T3pVbFp0NTRydUpOTXVfRXA3RkRFY2R1TF8tYXQ4M2xLSUJuTUc2X3NxSERGVlVVLW1UcFpRUTJXTkxnSmVLQkM5LXE0azRlbVE5aVhQa1laYnFqcnJ2amQ3enp0MlBJVVJ4WXZPaWNWOWRDX05xdXN3SDJDcUZOUWZORGp6dzdrMkdTNGdFcVBzNHIyRmdGeXJtXzBPN19IenM2U2IzZGFMNTNGUzBPOXJfWFE2R0FLZTJWTlFIUzEtRWptOW9HMXJIRUZyM2RJUkh6RGN5T1dpT3JPSGIzbXVYVUlfRXQ0WEluU3BsMEpRVUtEY3VFWjhZdm5kVG5kQ2JyelJ0Z3M3b1NrNEpEdXRRNlNQcF9CY2libGhLNE5DMlZGVWU3TkVpMVk?oc=5",
      "tags": [
       "E56"
      ]
@@ -752,18 +751,17 @@
      ]
     },
     {
-     "title": "快訊／一度狂飆1500點、台股終場守住3萬8！台積電大漲70元、台達電噴6.59％",
-     "src": "Yahoo股市",
-     "link": "https://news.google.com/rss/articles/CBMigANBVV95cUxOeldxWlBRblZIc3lzWllubEJSUlIwTE85QUZfX05iOGRYUkFXM3pmdTNMSlBhLWhqVFNXeEd1WGNRQnF4N09fYmxGTDhFVW12OE9XVU1yVTF6bl8yVldrR1JFc2RQWTFRZzFKWldGOVN5Qk9uMDlmYkphd285REsyQ3RqNHJDaHpDTlBOZy1aelJKNGlPZzJRMFlBX0RFdmJxUW5sNGo1VVhZaUdtM041UGE1OWJwSGlHU0liTmdWQ3VBQ3NucHRiQzZVQm1RZTRBRGduWF9fOS1WdDRaV3BBSVh5UzhNUi1aMy0xS2k2SDVmQkxkRXBFcGROOGJ2VGxaSEVQYnZLUjQ3YzNsZ2lyMV9lcHdXajBSZjUyUUZzbFlLbl84MFc1QU5ackNmZDJaZ3M2dVhmMVNfMEtTNHJIUEctWXdQdmJSbFZJZlhzU1NtamtQX2Y4YWI4eE1CZHdrVEhYNEFCM3c5VkJlbUhZdXdqcTY0YXgtYlYzeXFnd1A?oc=5",
+     "title": "【1217台股盤前】開低急殺破3萬5誰拉V轉？外資僅微買5000萬！爆量約略8,915億仍壓年線下，營收亮眼法人買鎖定【緯穎】、【技嘉】、【智邦】｜豐雲學堂20",
+     "src": "永豐金證券",
+     "link": "https://news.google.com/rss/articles/CBMiuAVBVV95cUxQd0wtZGtoYnBMbGY2MTZuaDlCMGpkRXFIcV9ZLVRxclZtanNpY1MtdnVRalNGSG1GQTEzbkpHclJ5Tkg0bWtWdDZPRTZxSDhBTEVCZzE1TTdzQnJtcXdMdXhsSzFjV1oyeGxReTJrak1Vb3dDcnVkQXgwSWhVUzk2RzcxZVpxM19yVHVvSGE0RXpvRnEzRkxqOEM4cWRVTDlBZ3JZSi1xSW1FaFZLbFlhRkJDdjV5bGRmYzlqSGctQkVIcXBQdWI0N2ZYQUs0azhpMzJ6Mk1OZGd6WW4wb2RFcHhHOHFNQTBEb1pORnNQanVhTi03eXEtRGQtLVo1eXNCQVVWYmVkYW9LYWFlYUpTWktQaUZyckhxS2M2RUpPa0lQYnNYbW5qSkR3U2RIME5SeGJUZkdTRzFsejFwVERVVF8xTm5EdlF3blBhRFpLMFpqME9OR1lkVVN3VUhFMUdSZ09HY01EX21WV3B2QlU5alV0TDV6Ynl5X2tTN1V3V2ZCdEpVZEVLcE1SLXJ4RVA4ajZZWnIxcVJ2cEd3NVNoUjVDY0FsTTBhU1ZZWnBUMTJEWUdqVnJqUTRDcHk2VkM5QzljOGdvRGptVzRLM1lfRjV4UmZ3RG1Sc0RZYnE1N3BTS05JUXlKQUFwcUdUX21lYXVuMk1SUHg0T1FvMWIyQnZUYVZKUkFxNy1iWGNxSnBNRGNVeThPeVQ2VUY5TlpVZ0VQbjlvNzN2V0sya1NraHhmbGltUkhLSmJOUUtGN0w3N3phRmt3Nl80SmFyaWgxZ2VGZWxkMFdvTWo3VlhoTXFTSHRpVHhFVXZkZEgxejhraGJHN2ZqOUx3YWhlQmI3Wm1JVXVzQnMtZ3JWVzBiMWNRZXlWY04zZWUtVVlnRjFvNDN1Yzl4Q1VEZ2ZxVnBWeDNKcHJsVUQ?oc=5",
      "tags": [
-      "TSMC",
       "E50"
      ]
     },
     {
-     "title": "台股肯定不健康！前大摩分析師王安亞警告：傾全國之力給一家公司，台積電赴美恐成最大風險？ 《雅筑會客室》EP76｜王安亞、張雅筑｜豐雲學堂2026 年 12 月",
-     "src": "永豐金證券",
-     "link": "https://news.google.com/rss/articles/CBMi7wVBVV95cUxNbWpKb0tFVFl6TnUyNWNvWTRiR0MxS2JndGFUZmNJNmg4bE1FeFkyVTgxejg2ek9JQVhUQ3IxYW1rSkNzRnU5WTFUVTY5NGdiMlllendkbTBnX0E4cFJlQ0FhSzN2NE02a0RURUFpRS1HZ3RiRVkwekVVVWhPcVpzQ0xYbWNucDhSb3RNaWlUUFdSOEFOUGZZSTZxMlo1dDV3X3dqTmtZTTdLOTFSYVFRcmZYaGh4NDFrRVRCV3g2WlUtNlNJcGI0RXhGRjNmalJaRDhhTnF6cHJzZzRwNE8waU1fazk2YnREYUp2RHk3dUNVWjRvSENsbnEwanNzQllZT3B5SnlBMDJpamhKaVM0RG5uUEgzWmhndmpHWGkzR3N1NW1WOWlOYVVCMTNuOGY2d0VHY2xQckVhc1NvbEM2cHpGLUtmMXhpV0xSN0t3TnlzNEFTUHN1X0U2Q3E1MkN3R282NDhSX2VGLW1WVXI5SzhYTk1vRjhFNl9vZ3BnQ3VVSFpJLWk2RWdPZUxqOWhsQkZSeHNFeXU0TWFqSXdJcEEtSkM1bHFHeHdndXFTV3lxSTRoNWlvVmNTU0I4M1hienRnMDZIRHN1ZTlNTnVBQ1NqNWdWM1pXbGJxQ2ZHekcxemo3Uk9LOC0wYnNNdzBXeU1RRU45Mi1FemM5Xy0ydG9lZnRwTElmaUNlWk1WLXRCYzhVNzFiNHU2ZEMwR3pNMVZLTS1FZGNEWGwzaGdCbVBoSHp2VW50Z3lwUnVnR2I5SmlEZVJxWjVnSlZoYmxHbGVzZHpWTm9JeVYxQ0U1YjdUN3pZTEs0RTJrWUh3bUVIZ3NsOXhycUdVQndDVFlLZ2NFa1AwblBYVUNRcEp2a056c1ZERE9aX3l4V1NZYnFYdXkwU1RlUlBVaWRxaGN3d1poQ2VEZ1FPN1FmXy1oMEJ3enJOMFA1VmRUMEg0b3JuMGJwTTVvZ2lvMFhkZjlHbXNZNnZ3VDhmY0pQdENV?oc=5",
+     "title": "快訊／一度狂飆1500點、台股終場守住3萬8！台積電大漲70元、台達電噴6.59％",
+     "src": "Yahoo股市",
+     "link": "https://news.google.com/rss/articles/CBMigANBVV95cUxOeldxWlBRblZIc3lzWllubEJSUlIwTE85QUZfX05iOGRYUkFXM3pmdTNMSlBhLWhqVFNXeEd1WGNRQnF4N09fYmxGTDhFVW12OE9XVU1yVTF6bl8yVldrR1JFc2RQWTFRZzFKWldGOVN5Qk9uMDlmYkphd285REsyQ3RqNHJDaHpDTlBOZy1aelJKNGlPZzJRMFlBX0RFdmJxUW5sNGo1VVhZaUdtM041UGE1OWJwSGlHU0liTmdWQ3VBQ3NucHRiQzZVQm1RZTRBRGduWF9fOS1WdDRaV3BBSVh5UzhNUi1aMy0xS2k2SDVmQkxkRXBFcGROOGJ2VGxaSEVQYnZLUjQ3YzNsZ2lyMV9lcHdXajBSZjUyUUZzbFlLbl84MFc1QU5ackNmZDJaZ3M2dVhmMVNfMEtTNHJIUEctWXdQdmJSbFZJZlhzU1NtamtQX2Y4YWI4eE1CZHdrVEhYNEFCM3c5VkJlbUhZdXdqcTY0YXgtYlYzeXFnd1A?oc=5",
      "tags": [
       "TSMC",
       "E50"
@@ -801,12 +799,11 @@
      ]
     },
     {
-     "title": "台股重返3萬9！台積電衝上2160元 聯發科、日月光飆漲4%",
+     "title": "台積電2030年股價至少翻倍？外媒估算3種情境 樂觀目標上看914美元",
      "src": "Yahoo股市",
-     "link": "https://news.google.com/rss/articles/CBMizAJBVV95cUxNWlpqb3IxZWZyVmp1NkFpek9CMTNGWXhrQzlKUm1JVEZDYlFUZGdBVDN4SFdTR2xtbjJTSWtTR0pHckkyMG51VUthejRkOTgwa2YyMzBRVVFaTjZHWS1OemNHZXVWZWRKU3ZmNnBPSnZUd2QxdGpuOTJTc0djekpIZzdhM29icW1GMFpfZWhYNWpBMV9yMHdnNzVNSVB6M1k1U2FoUDZTamtqYkw5UWxQcEpxaHZSZlFiMlU4eXNPZ1lnUjRhNmNJY0NqNWhZNFdkcnVmdGVRYU1KLWpJQXBEUW5pSmVQUUpkZzlycThwRmhBQWZkSUNmUUphZ3JlUmM5TzNlcjlMWm1JaTRBa3hxbi05X3g3VDZHbll0T29vQndIYmtrMy0yZUpBeDQtQnItd2xvbWxOWkdvZVJqakpvejlKdURuRl9OZURxTA?oc=5",
+     "link": "https://news.google.com/rss/articles/CBMilANBVV95cUxQeF9CY2ZJc0xaVi0tcTNWN1lhU21KTXlsek4zZGdWc1V1ZllYa2F1MkJRR1dJeDc5Rk5zZkFEVU9aZnpIUjlOMkdIazFFclN4Y2IwS01LVHNoWUtub291UDFkNTQwSnFVMDhxVEd3SzJnaktDR0dWaThpdGhwZm1uM2Fna2Y4WjhYRUxlWFExRzJOWDg5NGFKMHAyYm1hQm9tLTVTUEVNVmRmYXdyMW1DM2FWUktxVWFwd284VWluLW9EYVJLbEZXa2lndHZwcWtYaVJCZW10R0pZSHpxb3lvbWY3dHBYU2ZFdWVUQmR5S3Y1MDk2cWJ0RS1pMk00bVhkNDFoTFZpS2FCa1RDeGxBRlI0VVFpektLSjR1QnZCNFdnQnptbmdqcGZWSVFCNmwxeUVmenlsZlJvN25uMldpSm9teEY4S00zRVlpb3FZSkhvWXJZRnpVWlJHMU45eUpPc0xSTXhRR0xpRUlDR3hRVFlxYXJUSHg4dFRhUlB2THB0TGxPRmlLd2s4b3dFYXl1MVNJWQ?oc=5",
      "tags": [
-      "TSMC",
-      "E50"
+      "TSMC"
      ]
     }
    ]
