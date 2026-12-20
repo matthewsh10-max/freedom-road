@@ -1,6 +1,6 @@
 // 連線層：單機（LocalRoom）與 Firebase 多人（FirebaseRoom）介面相同
-import * as E from './engine.js?v=202612201517';
-import { firebaseConfig } from './firebase-config.js?v=202612201517';
+import * as E from './engine.js?v=202612201522';
+import { firebaseConfig } from './firebase-config.js?v=202612201522';
 
 const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
 

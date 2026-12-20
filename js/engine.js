@@ -1,5 +1,5 @@
 // 自由之路：規則引擎（純函式，房間狀態是一個 JSON 物件）
-import * as D from './data.js?v=202612201517';
+import * as D from './data.js?v=202612201522';
 
 const U = D.BANK_UNIT;
 

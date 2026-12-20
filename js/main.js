@@ -1,7 +1,7 @@
 // 自由之路：畫面與操作
-import * as E from './engine.js?v=202612201517';
-import * as D from './data.js?v=202612201517';
-import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612201517';
+import * as E from './engine.js?v=202612201522';
+import * as D from './data.js?v=202612201522';
+import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612201522';
 
 const $ = id => document.getElementById(id);
 const app = $('app');
@@ -407,7 +407,10 @@ function meHTML() {
   }
   const pv = E.passive(p), te = E.totalExp(p), cf = E.cashflow(p);
   const rows = (arr) => arr.filter(r => r).map(([k, v, x]) => `<tr><td>${k}</td><td class="r">${v}</td>${x !== undefined ? `<td class="r">${x}</td>` : ''}</tr>`).join('');
-  const assetRows = p.assets.map(a => [esc(a.name), `+${fmt(a.cf)}`]);
+  // 健康事業標出團隊成長：原本多少、長到幾倍，新手才看得出收入是長出來的
+  const assetRows = p.assets.map(a => [esc(a.name) + (a.base && a.cf > a.base
+    ? `<br><span class="small" style="color:#0f8a6a">團隊成長中：原本 ${fmt(a.base)}，已長到 ${Math.round(a.cf / a.base * 10) / 10} 倍</span>`
+    : a.base ? `<br><span class="small" style="color:#0f8a6a">每 ${D.HEALTH_GROWTH.every} 個月團隊成長一次</span>` : ''), `+${fmt(a.cf)}`]);
   if (p.mdiv) assetRows.push(['交易所配息', `+${fmt(p.mdiv)}`]);
   const debtRows = Object.entries(p.debts).filter(([, v]) => v > 0).map(([k, v]) => [
     D.DEBT_LABELS[k], fmt(v), mine ? `<button data-a="repay" data-k="${k}" ${v > p.cash ? 'disabled' : ''}>還清</button>` : '']);
