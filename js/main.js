@@ -1,7 +1,8 @@
 // 自由之路：畫面與操作
-import * as E from './engine.js?v=202612201522';
-import * as D from './data.js?v=202612201522';
-import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612201522';
+import * as E from './engine.js?v=202612202003';
+import * as D from './data.js?v=202612202003';
+import * as L from './life-data.js?v=202612202003';
+import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612202003';
 
 const $ = id => document.getElementById(id);
 const app = $('app');
@@ -140,7 +141,10 @@ function rulesHTML() {
   <p><b>目標：</b>讓「被動收入」超過「總支出」，跳出內圈「打卡圈」；進入外圈「自由大道」後，先讓自由收入再多 ${fmt(D.OUT_GOAL)}，或買下自己的夢想，就贏了。</p>
   <p><b>怎麼贏：</b>進自由大道後買下夢想，或自由收入再多 ${fmt(D.OUT_GOAL)}，誰先做到誰贏；也可以設整場時間，時間到看進度。其他人都破產出局也算贏。每隔幾個月（大廳可設定）會公布一次進度排行，遊戲照樣繼續。</p>
   <p><b>每回合 = 一個月：</b>開始時自動領這個月的現金流（薪水＋被動收入－支出），再擲骰前進。</p>
-  <p><b>打卡圈格子：</b>機會（抽小投資或大投資）、市場（有人收購你的資產、通膨、加薪）、花錢（衝動消費一定要付）、公益（捐 10% 收入，3 回合可擲 2 顆骰）、家人（多一個小孩）、裁員（2 個月沒薪水）、進修（下次抽投資看 2 張選 1）、獎金。</p>
+  <p><b>打卡圈格子：</b>機會（抽小投資或大投資）、市場（有人收購你的資產、通膨、升息降息）、花錢（衝動消費一定要付）、公益（捐 10% 收入，3 回合可擲 2 顆骰）、家人（結婚、生小孩）、職場（升遷、跳槽、減薪、AI 轉型、考證照、加班兼差）、人生（房東漲租、買房、借錢、作保、繼承、自費醫療、詐騙電話）、裁員（資遣費＋失業給付）、進修（下次抽投資看 2 張選 1）、獎金。</p>
+  <p><b>真實人生：</b>每個角色有年齡，每回合長大一個月，滿 65 歲退休、薪水停止。遊戲月份跟現在的真實月份一樣：2 月過年領年終、包紅包，5 月報稅，4 月牌照稅、5 月房屋稅、7 月燃料費、11 月地價稅，單數月對統一發票。每個月也可能遇到紅白包、生病住院、車禍、地震颱風、爸媽需要長照。開局可以抽籤，也可以自己選職業（或自己填職業和月薪）和年齡。</p>
+  <ul class="glist">${Object.values(L.LIFE_GUIDE).map(g => `<li><b>${esc(g.title)}</b>：${esc(g.text)}</li>`).join('')}</ul>
+  <p class="small" style="color:var(--muted)">數字依據 2026 年（民國 115 年）規定：${L.SOURCES.map(esc).join('；')}。保費、醫療費、事件機率等是遊戲估算。</p>
   <p><b>先懂幾個名詞：</b></p>
   <ul class="glist">${D.GLOSSARY.map(([k, v]) => `<li><b>${esc(k)}</b>：${esc(v)}</li>`).join('')}</ul>
   <p><b>收入來源有哪幾種：</b></p>
@@ -161,7 +165,8 @@ function lobbyHTML() {
   const plist = st.seats.map(id => {
     const p = st.players[id];
     const on = p.bot || room.online.has(id);
-    return `<div class="pitem ${on ? '' : 'off'}"><span class="dot" style="background:${p.color}"></span><span class="nm">${esc(p.name)}</span>
+    const pk = p.pick, pkTxt = !pk ? '抽籤' : `${pk.prof === 'custom' ? esc(pk.name) : pk.prof ? esc(D.PROFESSIONS.find(x => x.id === pk.prof).name) : '職業抽籤'}・${pk.age ? pk.age + ' 歲' : '年齡抽籤'}`;
+    return `<div class="pitem ${on ? '' : 'off'}"><span class="dot" style="background:${p.color}"></span><span class="nm">${esc(p.name)}<br><span class="small" style="color:var(--muted)">${pkTxt}</span></span>
       ${id === st.host ? '<span class="tag">房主</span>' : ''}${id === me() ? '<span class="tag">你</span>' : ''}${!on ? '<span class="tag">離線</span>' : ''}
       ${isHost && id !== st.host ? `<button class="bad" data-a="kick" data-id="${esc(id)}" style="min-height:34px;padding:2px 10px">移除</button>` : ''}</div>`;
   }).join('');
@@ -179,6 +184,7 @@ function lobbyHTML() {
     </div></div>`}
   <div class="panel"><h2>玩家（${st.seats.length}/6）</h2><div class="plist">${plist}</div>
     ${isHost ? `<button data-a="addBot" ${st.seats.length >= 6 ? 'disabled' : ''}>加入電腦玩家</button>` : ''}</div>
+  ${pickHTML()}
   <div class="panel"><h2>遊戲設定</h2>
     <label>版本 ${sel('sTheme', Object.entries(D.THEMES).map(([k, t]) => [k, t.name]), S.theme)}</label>
     <label>每回合思考時間 ${sel('sTurn', [[30, '30 秒'], [45, '45 秒'], [60, '60 秒'], [90, '90 秒'], [120, '2 分鐘']], S.turnSec)}</label>
@@ -187,6 +193,23 @@ function lobbyHTML() {
     ${D.THEMES[S.theme].disclaimer ? `<p class="note">${esc(D.THEMES[S.theme].disclaimer)}</p>` : ''}
     ${isHost ? `<button class="pri" data-a="start" ${st.seats.length < 2 ? 'disabled' : ''}>開始遊戲</button>` : '<p class="note">等房主開始遊戲…</p>'}
   </div></main>`;
+}
+// 開局角色：抽籤，或自己選職業（可自填職業與月薪）和年齡
+function pickHTML() {
+  const p = meP();
+  if (!p) return '';
+  const pk = p.pick || null, mode = pk ? 'self' : 'draw';
+  const profOpts = [['', '職業抽籤'], ...D.PROFESSIONS.map(x => [x.id, `${x.name}（月薪 ${fmt(x.salary)}）`]), ['custom', '自己填職業和月薪']];
+  return `<div class="panel"><h2>你的角色</h2>
+    <div class="ringsw" style="margin:0"><button class="${mode === 'draw' ? 'on' : ''}" data-a="pickMode" data-m="draw">抽籤</button><button class="${mode === 'self' ? 'on' : ''}" data-a="pickMode" data-m="self">自己選</button></div>
+    ${mode === 'draw' ? '<p class="note">開始時隨機抽一個職業，年齡在這個職業常見的範圍內（20 多歲到 60 多歲都有可能）。</p>' : `
+    <label>職業 <select id="pkProf" data-a="pickSet">${profOpts.map(([v, t]) => `<option value="${v}" ${(pk.prof || '') === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+    ${pk.prof === 'custom' ? `<label>職業名稱 <input id="pkName" maxlength="8" value="${esc(pk.name || '')}" placeholder="例如：水電師傅"></label>
+    <label>每月薪水 <input id="pkSal" inputmode="numeric" value="${pk.salary || ''}" placeholder="例如 52000（最低 29,500）"></label>` : ''}
+    <label>年齡 <input id="pkAge" inputmode="numeric" value="${pk.age || ''}" placeholder="20～64，空白就抽籤"></label>
+    <button data-a="pickSave">確定</button>
+    <p class="note">年紀越大，存款和勞退帳戶越多、學貸已經還完，也可能已經結婚有小孩；但離 65 歲退休、薪水停掉的日子也越近。</p>`}
+  </div>`;
 }
 function drawQR() {
   const el = $('qr');
@@ -223,7 +246,7 @@ function boardHTML(ring) {
   const sqName = T.square ? D.SQUARE_INFO[T.square].name : '';
   const center = `<div class="center" style="grid-row:2/${H};grid-column:2/${W}">
     <div class="who"><span class="dot" style="background:${cp.color};display:inline-block;vertical-align:-1px"></span> ${esc(cp.name)}${!cp.bot && !room.online.has(cp.id) ? '（離線）' : ''}</div>
-    <div class="small muted">第 ${cp.turns} 個月・${cp.ring === 'inner' ? '打卡圈' : '自由大道'}</div>
+    <div class="small muted">第 ${cp.turns} 個月（${E.monthOf(st, cp)} 月）・${E.ageOf(cp)} 歲・${cp.ring === 'inner' ? '打卡圈' : '自由大道'}</div>
     ${dice ? `<div class="dice">${dice}</div>` : ''}
     ${sqName ? `<div class="sq">走到「${esc(sqName)}」</div>` : ''}
     ${T.note && inner ? `<div class="small muted">${esc(T.note)}</div>` : ''}
@@ -290,6 +313,19 @@ function resultHTML(T) {
   return lines.length ? `<div class="result">${lines.map(l => `<p style="margin:0">${esc(l)}</p>`).join('')}</div>` : '';
 }
 
+// 這個月一開始發生的事（年終、報稅、紅白包、生病、退休…）
+function eventsHTML(T) {
+  return T.events && T.events.length ? `<div class="result" style="background:#eef7ff;border-left-color:#1b6fb3;color:#1d3550"><b style="font-size:13px">這個月發生的事</b>${T.events.map(l => `<p style="margin:0">${esc(l)}</p>`).join('')}</div>` : '';
+}
+function lifeCardHTML(c, cash, mine) {
+  const career = /^C/.test(c.id);
+  const head = c.id === 'MARRY' || c.id === 'BABY' ? '家人' : career ? '職場' : '人生';
+  const col = c.id === 'MARRY' || c.id === 'BABY' ? '#ff8c42' : career ? '#0ea5e9' : '#b7791f';
+  return `<div class="dcard" style="--c:${col}"><div class="hd"><span>${head}</span></div><div class="bd"><div class="nm">${esc(c.title)}</div><div class="ds">${esc(c.desc)}</div></div></div>` +
+    (mine ? `<div class="btns">${c.opts.map((o, i) => `<button class="${i ? 'bad' : 'pri'}" data-a="life" data-i="${i}" ${c.cost[i] > cash ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>` +
+      (c.cost.some(x => x > cash) ? '<p class="small" style="margin:0;color:var(--muted)">現金不夠的選項要先到「我的財報」向銀行借錢。</p>' : '') : '');
+}
+
 function actHTML() {
   const T = st.turn, cp = E.cur(st), p = meP();
   const mine = p && T.pid === me() && st.status === 'playing';
@@ -302,6 +338,8 @@ function actHTML() {
     if (T.card && T.phase !== 'pick') h += cardHTML(T.card);
     if (T.phase === 'post') h += resultHTML(T);
     if (T.phase === 'obiz') h += bizCardHTML(t.outerBiz[T.biz], T.biz);
+    if (T.phase === 'life' && T.life) h += lifeCardHTML(T.life, 0, false);
+    if (T.phase === 'roll') h += eventsHTML(T);
     h += `<p class="muted" style="color:var(--muted);margin:0">${cp.bot ? '電腦思考中…' : cpOff ? '對方離線中，幾秒後由 AI 代打…' : '等待對方操作…'}</p>`;
   } else {
     const cash = p.cash;
@@ -312,7 +350,7 @@ function actHTML() {
         break;
       case 'roll': {
         const o = E.dieOptions(p);
-        h += `<h3>輪到你了</h3>${T.note ? `<p style="margin:0">${esc(T.note)}</p>` : ''}<div class="btns">` +
+        h += `<h3>輪到你了</h3>${T.note ? `<p style="margin:0">${esc(T.note)}</p>` : ''}${eventsHTML(T)}<div class="btns">` +
           o.map(n => `<button class="pri" data-a="roll" data-n="${n}">擲 ${n} 顆骰子</button>`).join('') + '</div>';
         if (p.ring === 'inner' && E.passive(p) > E.totalExp(p)) h += '<p class="small" style="margin:0;color:var(--muted)">被動收入已經超過支出，下回合開始就會進入自由大道。</p>';
         break;
@@ -344,6 +382,7 @@ function actHTML() {
         }
         break;
       }
+      case 'life': h += lifeCardHTML(T.life, cash, true); break;
       case 'charity':
         h += `<h3>公益</h3><p style="margin:0">捐出總收入的 10%（${fmt(T.amount)}），接下來 3 回合可以選擇擲 2 顆骰子，走得更快。</p>
           <div class="btns"><button class="pri" data-a="yes" data-t="charity" ${T.amount > cash ? 'disabled' : ''}>捐 ${fmt(T.amount)}</button><button class="bad" data-a="no" data-t="charity">這次不要</button></div>`;
@@ -418,18 +457,52 @@ function meHTML() {
     <div><h4>跳出打卡圈的進度</h4><div class="prog"><i style="width:${Math.min(100, pv / te * 100)}%"></i></div>
     <p class="small" style="margin:4px 0 0">被動收入 <b>${fmt(pv)}</b> ／ 總支出 <b>${fmt(te)}</b>：被動收入超過支出就能進入自由大道</p></div>
     <div class="kv"><div><small>現金</small><b>${fmt(p.cash)}</b></div><div><small>每月現金流</small><b class="${cf >= 0 ? 'up' : 'down'}">${cf >= 0 ? '+' : ''}${fmt(cf)}</b></div>
-    <div><small>職業</small><b>${esc(p.profName)}</b></div><div><small>投資市值</small><b>${fmt(E.mValue(st, p))}</b></div></div>
-    ${p.jobless ? `<p style="margin:0;color:#b0003a">失業中，還有 ${p.jobless} 個月沒有薪水</p>` : ''}
-    <div><h4>收入</h4><table>${rows([['薪水', fmt(E.salaryNow(p))], ...assetRows])}<tr><td><b>總收入</b></td><td class="r"><b>${fmt(E.totalIncome(p))}</b></td></tr></table></div>
+    <div><small>職業</small><b>${esc(p.profName)}</b></div><div><small>投資市值</small><b>${fmt(E.mValue(st, p))}</b></div>
+    <div><small>年齡</small><b>${E.ageOf(p)} 歲</b></div><div><small>${p.retired ? '狀態' : '離退休'}</small><b>${p.retired ? '已退休' : `${Math.max(0, 65 - E.ageOf(p))} 年`}</b></div></div>
+    ${p.jobless ? `<p style="margin:0;color:#b0003a">沒有在上班，還要 ${p.jobless} 個月才回到職場</p>` : ''}
+    ${p.parental ? `<p style="margin:0;color:#1b6fb3">育嬰留停中，還有 ${p.parental} 個月</p>` : ''}
+    <div><h4>收入</h4><table>${rows([[p.retired ? '薪水（已退休）' : p.parental ? '育嬰留停津貼（8 成）' : '薪水', fmt(E.salaryNow(p) - (p.parental ? 0 : E.extraPay(p)))],
+      ...(p.extra || []).map(e => [`${esc(e.why)}（還有 ${e.m} 個月）`, `+${fmt(e.amt)}`]),
+      p.retired && p.pension ? ['勞保老年年金', `+${fmt(p.pension)}`] : null, p.retired && p.annuity ? ['勞退月退休金', `+${fmt(p.annuity)}`] : null,
+      p.ub ? [`${esc(p.ub.why)}（還有 ${p.ub.m} 個月）`, `+${fmt(p.ub.amt)}`] : null,
+      E.allowance(p) ? ['育兒津貼', `+${fmt(E.allowance(p))}`] : null, p.spouse ? ['配偶分擔家用', `+${fmt(p.spouse)}`] : null, ...assetRows])}<tr><td><b>總收入</b></td><td class="r"><b>${fmt(E.totalIncome(p))}</b></td></tr></table></div>
     <div><h4>支出</h4><table>${rows([
       ...Object.entries(p.exp).filter(([, v]) => v > 0).map(([k, v]) => [k === 'housing' ? (p.rent ? '房租' : '房貸') : D.EXP_LABELS[k], fmt(v)]),
-      p.children ? [`小孩 ${p.children} 位`, fmt(E.childExp(p))] : null,
+      ...(p.kids || []).map(am => [`小孩 ${Math.floor(am / 12)} 歲（${(L.KID_COST.find(k => am / 12 < k.to) || {}).label || ''}）`, fmt(E.kidCost(p, am))]),
+      E.laborPrem(p) ? ['勞保（自付 2 成）', fmt(E.laborPrem(p))] : null,
+      ['健保' + (p.kids && p.kids.length ? `（含眷屬 ${Math.min(3, p.kids.length)} 人）` : ''), fmt(E.nhiPrem(p))],
+      E.npsPrem(p) ? ['國民年金（沒工作期間）', fmt(E.npsPrem(p))] : null,
+      E.taxMonthly(p) ? ['所得稅（每月預扣）', fmt(E.taxMonthly(p))] : null,
+      E.insPrem(p) ? ['商業保險', fmt(E.insPrem(p))] : null,
+      E.careCost(p) ? [`爸媽長照（還有 ${p.care} 個月）`, fmt(E.careCost(p))] : null,
       p.bankLoan ? ['銀行利息', fmt(E.bankPay(p))] : null])}<tr><td><b>總支出</b></td><td class="r"><b>${fmt(te)}</b></td></tr></table></div>
     <div><h4>負債</h4><table>${rows(debtRows) || '<tr><td>沒有負債</td></tr>'}
       ${p.bankLoan ? `<tr><td>銀行借款</td><td class="r">${fmt(p.bankLoan)}</td><td></td></tr>` : ''}</table></div>
+    ${lifePanelHTML(p, mine)}
     ${mine ? `<div><h4>銀行（1 萬為單位，每月利息 ${D.BANK_RATE} 元）</h4><div class="row"><input id="loanAmt" inputmode="numeric" placeholder="金額，例如 50000" style="flex:1 1 140px">
       <button data-a="borrow" style="flex:0 0 auto">借錢</button><button data-a="repayBank" style="flex:0 0 auto" ${p.bankLoan ? '' : 'disabled'}>還款</button></div></div>` : ''}
   </div>`;
+}
+
+// 財報下方：退休準備、保險（輪到自己時可以開關）＋白話說明
+function lifePanelHTML(p, mine) {
+  const G = L.LIFE_GUIDE, I = L.INSURANCE;
+  const tip = g => `<details class="guide" style="margin-top:4px"><summary>${esc(g.title)}是什麼？</summary><p>${esc(g.text)}</p></details>`;
+  const sw = (k, on, label, sub) => `<div class="sellrow"><span>${label}<br><span class="small" style="color:var(--muted)">${sub}</span></span>${mine ? `<button class="${on ? 'bad' : 'ok'}" data-a="opt" data-k="${k}" data-on="${on ? 0 : 1}" style="flex:0 0 auto">${on ? '停掉' : '開始'}</button>` : `<b>${on ? '有' : '沒有'}</b>`}</div>`;
+  const yrs = E.laborYears(p);
+  let h = '<div><h4>退休準備</h4>';
+  if (p.retired) h += `<p class="small" style="margin:0">已經退休，每月領勞保老年年金 ${fmt(p.pension)}、勞退月退休金 ${fmt(p.annuity)}。</p>`;
+  else {
+    const est = E.laborPension(p, yrs + Math.max(0, 65 - E.ageOf(p)));
+    h += `<p class="small" style="margin:0">勞保年資 ${yrs} 年，做到 65 歲預估每月可領勞保年金 ${fmt(est)}；勞退帳戶 ${fmt(p.retAcct)}（公司每月幫你存 ${fmt(E.employerRet(p))}）。</p>`;
+    h += sw('selfRet', p.selfRet, `勞退自提 6%${p.selfRet ? `（每月 ${fmt(E.selfRetAmt(p))}）` : ''}`, '薪水少拿一點存進退休帳戶，這部分免繳所得稅');
+  }
+  h += tip(G.ret) + tip(G.pension) + '</div><div><h4>保險</h4>';
+  h += sw('med', p.ins && p.ins.med, `${I.med.name}（每月 ${fmt(E.insPrem(p, 'med'))}）`, esc(I.med.tip));
+  h += sw('home', p.ins && p.ins.home, `${I.home.name}（每月 ${fmt(E.insPrem(p, 'home'))}）`, esc(I.home.tip) + (E.props(p) ? '' : '（你現在沒有房子）'));
+  h += sw('car', p.ins && p.ins.car, `${I.car.name}（每月 ${fmt(E.insPrem(p, 'car'))}）`, esc(I.car.tip) + `（你開的是${L.VEHICLE[p.vehicle] ? L.VEHICLE[p.vehicle].name : '機車'}）`);
+  h += tip(G.ins) + tip(G.labor) + tip(G.nhi) + tip(G.tax) + '</div>';
+  return h;
 }
 
 function marketHTML() {
@@ -469,7 +542,7 @@ function playersHTML() {
     const pr = p.ring === 'outer' ? Math.min(1, (p.freeIncome - p.freeStart) / (p.freeGoal - p.freeStart)) : E.progress(p);
     return `<div style="display:grid;gap:4px" class="${on ? '' : 'off'}">
       <div class="row" style="flex-wrap:nowrap"><span class="dot" style="background:${p.color};flex:none"></span><b style="flex:1">${esc(p.name)}${p.id === me() ? '（你）' : ''}</b>
-      <span class="tag" style="flex:none">${p.out ? '出局' : p.ring === 'outer' ? '自由大道' : esc(p.profName || '')}</span></div>
+      <span class="tag" style="flex:none">${p.out ? '出局' : p.ring === 'outer' ? '自由大道' : esc(p.profName || '') + '・' + E.ageOf(p) + ' 歲' + (p.retired ? '・退休' : '')}</span></div>
       <div class="prog" style="height:10px"><i style="width:${pr * 100}%;${p.ring === 'outer' ? 'background:#ff6fb5' : ''}"></i></div>
       <span class="small" style="color:var(--muted)">現金 ${fmt(p.cash)}・${p.ring === 'outer' ? `自由收入 ${fmt(p.freeIncome)}／${fmt(p.freeGoal)}` : `被動收入 ${fmt(E.passive(p))}／支出 ${fmt(E.totalExp(p))}`}${on ? '' : '・離線（AI 代打）'}</span></div>`;
   }).join('')}</div>`;
@@ -545,6 +618,16 @@ const handlers = {
   close() { closeModal(); },
   copy() { navigator.clipboard.writeText(shareURL()).then(() => toast('已複製邀請連結'), () => toast(shareURL())); },
   addBot() { act({ type: 'addBot' }); },
+  pickMode(el) { act({ type: 'pick', pick: el.dataset.m === 'draw' ? null : { prof: (meP().pick && meP().pick.prof) || '', age: (meP().pick && meP().pick.age) || 0 } }); },
+  pickSet() { const pk = meP().pick || {}; act({ type: 'pick', pick: { ...pk, prof: $('pkProf').value, ...($('pkProf').value === 'custom' ? { salary: pk.salary || 40000, name: pk.name || '' } : {}) } }); },
+  pickSave() {
+    const prof = $('pkProf').value, age = +($('pkAge').value || 0);
+    const pick = { prof, age };
+    if (prof === 'custom') { pick.name = $('pkName').value.trim(); pick.salary = +String($('pkSal').value).replace(/[,\s]/g, ''); }
+    act({ type: 'pick', pick });
+  },
+  life(el) { act({ type: 'life', i: +el.dataset.i }); },
+  opt(el) { act({ type: 'opt', k: el.dataset.k, on: el.dataset.on === '1' }); },
   kick(el) { act({ type: 'kick', pid: el.dataset.id }); },
   set() { act({ type: 'settings', theme: $('sTheme').value, turnSec: +$('sTurn').value, maxMin: +$('sMax').value, rankEvery: +$('sRank').value }); },
   async start() { act({ type: 'start', market: room.local ? await liveMarket() : undefined }); },
@@ -588,7 +671,7 @@ document.addEventListener('click', e => {
   const h = handlers[el.dataset.a];
   if (h) { e.preventDefault(); h(el); }
 });
-document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.a === 'set') handlers.set(); });
+document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.a === 'set') handlers.set(); if (e.target.dataset && e.target.dataset.a === 'pickSet') handlers.pickSet(); });
 $('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 
 // ---------- 啟動 ----------

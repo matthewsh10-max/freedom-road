@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.." || exit 1
 V="${1:-$(date +%Y%m%d%H%M)}"
 sed -i '' -E "s#(css/style\.css|js/main\.js)(\?v=[0-9A-Za-z]+)?\"#\1?v=$V\"#g" index.html
 for f in js/*.js; do
-  sed -i '' -E "s#from '\./(data|engine|net|firebase-config)\.js(\?v=[0-9A-Za-z]+)?'#from './\1.js?v=$V'#g" "$f"
+  sed -i '' -E "s#from '\./([a-z-]+)\.js(\?v=[0-9A-Za-z]+)?'#from './\1.js?v=$V'#g" "$f"
 done
 echo "版本號：$V"
 grep -n "?v=" index.html js/*.js | grep -v gstatic

@@ -45,7 +45,7 @@ export const DEBT_LABELS = { mortgage: '房貸', car: '車貸', card: '卡債', 
 
 // 內圈「打卡圈」：24 格，每回合開始先領一個月薪水
 export const INNER = ['BONUS', 'DEAL', 'SPLURGE', 'DEAL', 'LEARN', 'DEAL', 'NEWS', 'DEAL', 'DEAL', 'FAMILY', 'DEAL', 'SPLURGE',
-  'BONUS', 'DEAL', 'NEWS', 'DEAL', 'CHARITY', 'DEAL', 'LAYOFF', 'DEAL', 'LEARN', 'SPLURGE', 'DEAL', 'NEWS'];
+  'CAREER', 'DEAL', 'NEWS', 'DEAL', 'CHARITY', 'DEAL', 'LAYOFF', 'DEAL', 'LEARN', 'LIFE', 'DEAL', 'NEWS'];
 
 // 外圈「自由大道」：18 格
 export const OUTER = [
@@ -55,13 +55,15 @@ export const OUTER = [
 ];
 
 export const SQUARE_INFO = {
-  BONUS: { name: '獎金', color: '#f2b705', tip: '多領一個月薪水' },
+  BONUS: { name: '獎金', color: '#f2b705', tip: '績效獎金：多領半個月薪水（年終獎金在每年 2 月另外發）' },
   DEAL: { name: '機會', color: '#2bb673', tip: '抽小投資或大投資' },
   NEWS: { name: '市場', color: '#3fa7f5', tip: '市場消息：有人收購、景氣變化' },
   SPLURGE: { name: '花錢', color: '#ef476f', tip: '衝動消費，一定要付' },
   CHARITY: { name: '公益', color: '#9b5de5', tip: '捐 10% 收入，之後 3 回合可擲 2 顆骰' },
-  FAMILY: { name: '家人', color: '#ff8c42', tip: '家裡多一位小孩，每月支出增加' },
-  LAYOFF: { name: '裁員', color: '#5c6378', tip: '失業 2 個月：跳過 2 回合，這段期間沒有薪水' },
+  FAMILY: { name: '家人', color: '#ff8c42', tip: '單身可以選擇結婚；結婚後生小孩（有生育補助、育兒津貼，可請育嬰留停）' },
+  LAYOFF: { name: '裁員', color: '#5c6378', tip: '被資遣：領資遣費，找工作 3 個月期間領失業給付，跳過 1 回合' },
+  CAREER: { name: '職場', color: '#0ea5e9', tip: '升遷、跳槽、減薪、AI 轉型、考證照、加班兼差…自己選' },
+  LIFE: { name: '人生', color: '#b7791f', tip: '房東漲租、買房、親友借錢、繼承、自費醫療、詐騙電話…自己選' },
   LEARN: { name: '進修', color: '#14b8a6', tip: '付學費，下次抽投資可以看 2 張選 1 張' },
   BOOM: { name: '景氣', color: '#f2b705', tip: '景氣大好，多領一次自由收入' },
   BIZ: { name: '事業', color: '#2bb673', tip: '買下大事業，增加自由收入' },
@@ -152,6 +154,8 @@ const NEWS_TW = [
   { id: 'n14', type: 'inflation', pct: 5, desc: '物價上漲：所有人的生活費 +5%' },
   { id: 'n15', type: 'raise', pct: 5, desc: '你的表現被看見，薪水調升 5%' },
   { id: 'n16', type: 'inflation', pct: 3, desc: '電價、房租一起漲：所有人的生活費 +3%' },
+  { id: 'n20', type: 'rate', pct: 3, desc: '央行升息半碼：有房貸的人每月房貸 +3%，有貸款的出租房每月現金流 -300' },
+  { id: 'n21', type: 'rate', pct: -3, desc: '央行降息半碼：有房貸的人每月房貸 -3%，有貸款的出租房每月現金流 +300' },
 ];
 
 const SPLURGE_TW = [

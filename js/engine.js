@@ -1,5 +1,6 @@
 // 自由之路：規則引擎（純函式，房間狀態是一個 JSON 物件）
-import * as D from './data.js?v=202612201522';
+import * as D from './data.js?v=202612202003';
+import * as L from './life-data.js?v=202612202003';
 
 const U = D.BANK_UNIT;
 
@@ -119,13 +120,13 @@ function mTrade(s, p, k, amt, sell) {
   refreshDiv(s);
 }
 export const bankPay = p => p.bankLoan / U * D.BANK_RATE;
-export const childExp = p => p.children * p.childCost;
+export const childExp = p => (p.kids || []).reduce((t, am) => t + kidCost(p, am), 0);
 export function baseExp(p) { const e = p.exp; return e.tax + e.housing + e.car + e.card + e.student + e.living; }
-export const totalExp = p => baseExp(p) + childExp(p) + bankPay(p);
-export const salaryNow = p => (p.jobless > 0 ? 0 : p.salary);
-export const totalIncome = p => salaryNow(p) + passive(p);
-export const cashflow = p => totalIncome(p) - totalExp(p);
-const workCF = p => p.salary + passive(p) - totalExp(p); // 不管有沒有失業，正常上班時的現金流
+export const totalExp = p => baseExp(p) + childExp(p) + bankPay(p) + lifeExp(p);
+export const salaryNow = p => wage(p);
+export const totalIncome = p => salaryNow(p) + lifeIncome(p) + passive(p);
+export const cashflow = p => totalIncome(p) - totalExp(p) - selfRetAmt(p);
+const workCF = p => (p.retired ? 0 : p.salary) + lifeIncome(p) + passive(p) - totalExp(p); // 不管有沒有失業，正常上班時的現金流
 export function progress(p) {
   if (p.ring === 'outer') return 1 + Math.max(0, (p.freeIncome - p.freeStart) / (p.freeGoal - p.freeStart));
   const e = totalExp(p);
@@ -162,7 +163,7 @@ function addPlayer(s, id, name, bot) {
   s.seats.push(id);
 }
 
-function setupPlayer(s, p, prof) {
+function setupPlayer(s, p, prof, age) {
   Object.assign(p, {
     prof: prof.id, profName: prof.name, salary: prof.salary, rent: prof.rent,
     exp: { ...prof.exp }, debts: { ...prof.debts }, childCost: prof.childCost,
@@ -170,16 +171,28 @@ function setupPlayer(s, p, prof) {
     ring: 'inner', pos: 0, skip: 0, jobless: 0, charity: 0, ocharity: 0, intel: false,
     dream: null, dreamMarks: 0, freeIncome: 0, freeStart: 0, freeGoal: 0, out: false, turns: 0,
   });
+  setupLife(s, p, prof, age);
 }
 
 function startGame(s, now, market) {
   if (s.seats.length < 2) throw new Error('至少要 2 位玩家（可以加電腦玩家）');
+  // 自己選職業與年齡的玩家照選的；其他人抽籤（不跟別人重複職業，年齡在這個職業常見的範圍內）
   const profs = shuffle(s, D.PROFESSIONS);
-  s.seats.forEach((id, i) => setupPlayer(s, s.players[id], profs[i % profs.length]));
+  const used = new Set(s.seats.map(id => s.players[id].pick && s.players[id].pick.prof).filter(Boolean));
+  s.seats.forEach((id, i) => {
+    const p = s.players[id], pk = p.pick || {};
+    let prof = pk.prof === 'custom' ? customProf(pk.name, pk.salary) : D.PROFESSIONS.find(x => x.id === pk.prof);
+    if (!prof) { prof = profs.find(x => !used.has(x.id)) || profs[i % profs.length]; used.add(prof.id); }
+    const r = (L.PROF_LIFE[prof.id] || L.PROF_LIFE.custom).age;
+    const age = pk.age ? Math.max(L.AGE_MIN, Math.min(L.AGE_MAX, pk.age | 0)) : r[0] + Math.floor(rand(s) * (r[1] - r[0] + 1));
+    setupPlayer(s, p, prof, age);
+  });
+  s.startMonth = new Date(now + 8 * 3600000).getUTCMonth() + 1;
   const t = theme(s);
   s.decks = {
     small: shuffle(s, t.small.map(c => c.id)), big: shuffle(s, t.big.map(c => c.id)),
     news: shuffle(s, t.news.map(c => c.id)), splurge: shuffle(s, t.splurge.map(c => c.id)),
+    life: shuffle(s, L.LIFE_CARDS.map(c => c.id)), career: shuffle(s, L.CAREER_CARDS.map(c => c.id)),
   };
   s.outerOwner = {};
   s.market = buildMarket(s, market);
@@ -240,13 +253,14 @@ function beginTurn(s, now) {
           checkExit(s, p);
           s.turn = {
             pid: p.id, n: (s.turn.n || 0) + 1, phase: p.dream == null ? 'dream' : 'roll',
-            card: null, options: null, dice: null, square: null, note: s.turn.payNote ?? null,
+            card: null, options: null, dice: null, square: null, note: s.turn.payNote ?? null, events: s.turn.events || null,
             startAt: now, lastAt: now, deadline: now + s.settings.turnSec * 1000,
           };
           return;
         }
       }
     }
+    s.turn.events = null;
     s.turn.pid = nextPid(s);
   }
 }
@@ -282,21 +296,28 @@ function teamGrowth(s, p) {
 }
 
 function collectPay(s, p) {
+  p.am = (p.am || 0) + 1;
+  s.turn.events = null;
   if (p.ring === 'outer') {
     p.cash += p.freeIncome;
     s.turn.payNote = `${p.name} 領自由收入 +${fmt(p.freeIncome)}`;
     return;
   }
+  const ev = [];
+  checkRetire(s, p, ev);
   const grew = teamGrowth(s, p);
   const cf = cashflow(p);
   p.cash += cf;
-  s.turn.payNote = `${p.name} 領這個月的現金流 ${cf >= 0 ? '+' : ''}${fmt(cf)}${p.jobless > 0 ? '（失業中沒有薪水）' : ''}${grew ? `，健康事業團隊成長，每月收入 +${fmt(grew)}` : ''}`;
-  const wasJobless = p.jobless > 0;
-  if (p.jobless > 0) p.jobless--;
+  const why = p.retired ? '（退休了，領年金）' : p.jobless > 0 ? (p.ub ? `（沒有薪水，領${p.ub.why}）` : '（沒有薪水）') : p.parental > 0 ? '（育嬰留停，領 8 成薪）' : '';
+  s.turn.payNote = `${p.name} ${ageOf(p)} 歲，領這個月的現金流 ${cf >= 0 ? '+' : ''}${fmt(cf)}${why}${grew ? `，健康事業團隊成長，每月收入 +${fmt(grew)}` : ''}`;
+  const wasJobless = p.jobless > 0 || p.retired;
+  bookMonth(s, p);
   if (p.cash < 0) {
-    if (wasJobless) forcedPay(s, p, 0, '失業期間的支出');
+    if (wasJobless) forcedPay(s, p, 0, '這個月的支出');
     else bankrupt(s, p);
   }
+  if (!p.out) { calendar(s, p, ev); randomLife(s, p, ev); }
+  s.turn.events = ev.length ? ev : null;
 }
 
 function forcedPay(s, p, amt, why) {
@@ -393,19 +414,19 @@ function resolveInner(s, p) {
       break;
     }
     case 'CHARITY': T.amount = Math.round(totalIncome(p) * 0.1 / 100) * 100; T.phase = 'charity'; break;
-    case 'FAMILY':
-      if (p.children < D.MAX_CHILDREN) { p.children++; log(s, `${p.name} 家裡多了一個小寶貝，每月支出 +${fmt(p.childCost)}`); }
-      else log(s, `${p.name} 已經有 ${D.MAX_CHILDREN} 個小孩，家裡熱鬧但支出不變`);
-      T.phase = 'post'; break;
+    case 'FAMILY': familySquare(s, p); break;
+    case 'LIFE': lifeSquare(s, p, 'life'); break;
+    case 'CAREER': lifeSquare(s, p, 'career'); break;
     case 'LAYOFF':
-      p.jobless = 2; p.skip = 2;
-      log(s, `${p.name} 公司裁員！接下來 2 個月沒有薪水，也要跳過 2 回合`);
+      if (p.retired) log(s, `${p.name} 已經退休，公司裁員跟你無關`);
+      else if (p.jobless > 0) log(s, `${p.name} 正在找工作，這格沒有影響`);
+      else { layoff(s, p, [], '公司裁員'); p.skip = 1; }
       T.phase = 'post'; break;
     case 'LEARN': T.amount = D.LEARN_FEE; T.phase = 'learn'; break;
     case 'BONUS': {
-      const b = salaryNow(p);
-      p.cash += b;
-      log(s, b ? `${p.name} 領到獎金 +${fmt(b)}` : `${p.name} 失業中，沒有獎金`);
+      const b = p.retired || p.jobless > 0 || p.parental > 0 ? 0 : Math.round(p.salary / 2 / 100) * 100;
+      p.cash += b; p.yInc = (p.yInc || 0) + b;
+      log(s, b ? `${p.name} 專案做得好，領績效獎金半個月 +${fmt(b)}` : `${p.name} ${p.retired ? '已經退休' : '沒有在上班'}，沒有獎金`);
       T.phase = 'post'; break;
     }
   }
@@ -463,6 +484,14 @@ function applyNews(s, p, c) {
     }
     case 'rent': {
       for (const o of all) for (const a of o.assets) if (a.kind === '套房' || a.kind === '公寓') a.cf += c.delta;
+      log(s, `市場消息：${c.desc}`);
+      break;
+    }
+    case 'rate': {
+      for (const o of all) {
+        if (!o.rent && o.debts.mortgage > 0) o.exp.housing = Math.round(o.exp.housing * (1 + c.pct / 100) / 100) * 100;
+        for (const a of o.assets) if (a.type === 're' && a.mortgage > 0) a.cf = Math.max(0, a.cf - Math.sign(c.pct) * 300);
+      }
       log(s, `市場消息：${c.desc}`);
       break;
     }
@@ -582,12 +611,392 @@ function checkWin(s, p) {
   }
 }
 
+
+// ---------- 人生：年齡、社會保險、家庭、職場 ----------
+export const ageOf = p => Math.floor((p.am || 0) / 12);
+export function monthOf(s, p) { return (((s.startMonth || 1) - 1 + Math.max(0, (p.turns || 1) - 1)) % 12) + 1; }
+export const insured = p => Math.min(L.LAW.laborCap, Math.max(L.LAW.laborMin, p.salary));
+const onJob = p => !p.retired && !(p.jobless > 0) && !(p.parental > 0);
+export const props = p => (p.rent ? 0 : 1) + p.assets.filter(a => a.type === 're').length;
+export function laborPrem(p) { return onJob(p) ? Math.round(insured(p) * L.LAW.laborRate * L.LAW.laborWorker) : 0; }
+export function nhiPrem(p) {
+  const n = 1 + Math.min(L.LAW.nhiDepMax, (p.kids || []).length);
+  if (onJob(p) || p.parental > 0) return Math.round(Math.min(p.salary, 219500) * L.LAW.nhiRate * L.LAW.nhiWorker) * n;
+  return 826 * n; // 沒有工作：以第六類地區人口投保
+}
+export const npsPrem = p => (!p.retired && p.jobless > 0 && ageOf(p) < 65 ? L.LAW.npsPremium : 0);
+export const selfRetAmt = p => (p.selfRet && onJob(p) ? Math.round(Math.min(p.salary, L.LAW.retCap) * L.LAW.selfRetMax) : 0);
+export const employerRet = p => (onJob(p) ? Math.round(Math.min(p.salary, L.LAW.retCap) * L.LAW.employerRet) : 0);
+export function kidCost(p, am) { const t = L.KID_COST.find(k => am / 12 < k.to); return t ? p.childCost + t.add : 0; }
+export function allowance(p) {
+  return (p.kids || []).slice().sort((a, b) => b - a)
+    .reduce((t, am, i) => t + (am / 12 < L.LAW.childAllowanceAge ? L.LAW.childAllowance[Math.min(i, 2)] : 0), 0);
+}
+export function insPrem(p, k) {
+  const I = L.INSURANCE;
+  const one = { med: () => I.med.premium(ageOf(p)), home: () => I.home.premium(Math.max(1, props(p))), car: () => I.car.premium(p.vehicle) };
+  if (k) return one[k]();
+  return Object.keys(one).reduce((t, x) => t + (p.ins && p.ins[x] ? one[x]() : 0), 0);
+}
+export const careCost = p => (p.care > 0 ? L.COST.care : 0);
+// 所得稅每月預扣：用現在的月薪和年終推一年所得，五月報稅時多退少補
+export const taxMonthly = p => (onJob(p) ? Math.round(incomeTax(p, p.salary * (12 + (p.bonusM || 0))) / 12 / 100) * 100 : 0);
+export const lifeExp = p => laborPrem(p) + nhiPrem(p) + npsPrem(p) + taxMonthly(p) + insPrem(p) + careCost(p);
+export const extraPay = p => (p.extra || []).reduce((t, e) => t + e.amt, 0);
+export function wage(p) {
+  if (p.retired || p.jobless > 0) return 0;
+  if (p.parental > 0) return Math.round(insured(p) * L.LAW.parentalRate);
+  return p.salary + extraPay(p);
+}
+export const lifeIncome = p => (p.retired ? (p.pension || 0) + (p.annuity || 0) : 0) + (p.ub ? p.ub.amt : 0) + allowance(p) + (p.spouse || 0);
+export function laborPension(p, yrs) {
+  const ins = insured(p);
+  return yrs >= L.LAW.pensionMinYears ? Math.round(Math.max(ins * yrs * 0.00775 + 3000, ins * yrs * 0.0155)) : 0;
+}
+export const laborYears = p => Math.max(0, ageOf(p) - p.work0 - Math.floor((p.gapM || 0) / 12));
+
+export function incomeTax(p, annual) {
+  const T = L.LAW.tax, kids = p.kids || [];
+  let net = annual - T.exempt * (1 + kids.length) - T.std * (p.married ? 2 : 1) - Math.min(T.salaryDed, annual)
+    - kids.filter(a => a < 72).reduce((t, _, i) => t + T.preschool[i ? 1 : 0], 0) - (p.care > 0 ? T.ltc : 0);
+  if (net <= 0) return 0;
+  const b = T.brackets.find(x => net <= x[0]);
+  return Math.max(0, Math.round((net * b[1] - b[2]) / 100) * 100);
+}
+
+function say(s, ev, text) { log(s, text); ev.push(text); }
+function syncKids(p) { p.children = p.kids.length; }
+function marry(p) { p.married = true; p.exp.living += 8000; p.spouse = 10000; }
+
+function customProf(name, salary) {
+  const r = x => Math.round(x / 500) * 500;
+  return { id: 'custom', name: String(name || '自訂職業').slice(0, 8), salary, rent: true,
+    exp: { tax: 0, housing: r(salary * 0.27), car: r(salary * 0.05), card: r(salary * 0.04), student: 0, living: r(salary * 0.3) },
+    debts: { mortgage: 0, car: r(salary * 0.05) * 20, card: r(salary * 0.04) * 20, student: 0 },
+    childCost: r(salary * 0.12), savings: r(salary * 0.4) };
+}
+
+// 開局時把年齡帶進來：年紀越大，存款與勞退帳戶越多，學貸已還完，可能已經結婚有小孩
+function setupLife(s, p, prof, age) {
+  const life = L.PROF_LIFE[prof.id] || L.PROF_LIFE.custom;
+  const yrs = Math.max(0, age - life.start);
+  p.exp.tax = 0;
+  p.cash = prof.savings + Math.round(Math.min(prof.salary, 80000) * 0.1 * Math.max(0, yrs - 2) / 1000) * 1000;
+  if (yrs >= 10) { p.exp.student = 0; p.debts.student = 0; }
+  if (!prof.rent) p.debts.mortgage = Math.round(p.debts.mortgage * Math.max(0.3, 1 - yrs / 30) / 10000) * 10000;
+  Object.assign(p, {
+    am: age * 12 + Math.floor(rand(s) * 12), work0: life.start, bonusM: life.bonus, vehicle: life.vehicle, risky: !!life.risky,
+    retired: false, pension: 0, annuity: 0, selfRet: false, gapM: 0,
+    retAcct: Math.round(Math.min(prof.salary, L.LAW.retCap) * 0.06 * 12 * yrs * 1.25 / 1000) * 1000,
+    married: false, spouse: 0, kids: [], care: 0, careN: 0, ins: { med: false, home: false, car: false }, insAt: {},
+    extra: [], parental: 0, ub: null, later: [], guar: false, checkup: 0, aiRisk: 0,
+    companyM: 12 + Math.floor(rand(s) * Math.min(yrs, 20) * 12), yInc: 0, yN: 0, reSal: 0, newCo: false,
+  });
+  if (age >= 30 && rand(s) < 0.55) marry(p);
+  // 已婚的人可能已經有小孩：在 28～42 歲之間生的，滿 22 歲的已經畢業工作，不用再養
+  if (p.married && age >= 29) {
+    const n = Math.floor(rand(s) * 3);
+    for (let i = 0; i < n; i++) {
+      const kidM = Math.round((age - 28 - rand(s) * 14) * 12);
+      if (kidM >= 0 && kidM < 22 * 12) p.kids.push(kidM);
+    }
+  }
+  syncKids(p);
+}
+
+function checkRetire(s, p, ev) {
+  if (p.retired || ageOf(p) < L.LAW.retireAge) return;
+  const yrs = laborYears(p);
+  p.pension = laborPension(p, yrs);
+  p.annuity = Math.round(p.retAcct / 240);
+  const lump = p.pension ? 0 : insured(p) * yrs;
+  if (lump) p.cash += lump;
+  p.retired = true; p.jobless = 0; p.ub = null; p.extra = []; p.parental = 0; p.aiRisk = 0; p.selfRet = false;
+  say(s, ev, `${p.name} 滿 65 歲退休了！薪水停了，${p.pension ? `改領勞保老年年金每月 ${fmt(p.pension)}（年資 ${yrs} 年）` : `勞保年資不到 15 年，一次領 ${fmt(lump)}`}，勞退帳戶 ${fmt(p.retAcct)} 改成每月領 ${fmt(p.annuity)}`);
+  p.retAcct = 0;
+}
+
+function backToWork(s, p) {
+  if (p.reSal) p.salary = p.reSal;
+  if (p.newCo) p.companyM = 0;
+  p.reSal = 0; p.newCo = false; p.ub = null;
+  log(s, `${p.name} 回到職場上班了，月薪 ${fmt(p.salary)}`);
+}
+
+// 每個月的帳：勞退帳戶、報稅用的所得、卡債循環利息、各種倒數
+function bookMonth(s, p) {
+  const w = wage(p), self = selfRetAmt(p);
+  if (onJob(p)) p.companyM = (p.companyM || 0) + 1;
+  if (!p.retired) {
+    p.retAcct = Math.round((p.retAcct + employerRet(p) + self) * (1 + L.LAW.retReturn / 12));
+    p.yInc = (p.yInc || 0) + Math.max(0, w - self - (p.parental > 0 ? w : 0));
+    p.yN = (p.yN || 0) + 1;
+    p.yWith = (p.yWith || 0) + taxMonthly(p);
+  }
+  if (p.debts.card > 0 && p.exp.card > 0) {
+    p.debts.card = Math.max(0, Math.round(p.debts.card * (1 + 0.15 / 12) - p.exp.card));
+    if (!p.debts.card) { p.exp.card = 0; log(s, `${p.name} 的卡債繳完了，每月支出減少`); }
+  }
+  if (p.ub && --p.ub.m <= 0) p.ub = null;
+  if (p.parental > 0 && --p.parental === 0) log(s, `${p.name} 育嬰留停結束，回公司上班`);
+  p.extra = (p.extra || []).filter(e => --e.m > 0);
+  if (p.care > 0 && --p.care === 0) log(s, `${p.name} 照顧長輩的這段日子告一段落`);
+  if (p.checkup > 0) p.checkup--;
+  if (p.jobless > 0) { p.gapM = (p.gapM || 0) + 1; if (--p.jobless === 0) backToWork(s, p); }
+  p.kids = (p.kids || []).map(a => a + 1);
+  const grown = p.kids.filter(a => a >= 22 * 12).length;
+  if (grown) { p.kids = p.kids.filter(a => a < 22 * 12); log(s, `${p.name} 的孩子大學畢業開始工作，不用再負擔他的花費了`); }
+  syncKids(p);
+}
+
+// 照真實月份發生的事：農曆年（2 月）年終與紅包、5 月報稅、各種稅費、單數月對發票
+function calendar(s, p, ev) {
+  const m = monthOf(s, p);
+  if (m === 2) {
+    if (onJob(p) && p.bonusM) { const b = Math.round(p.salary * p.bonusM / 100) * 100; p.cash += b; p.yInc += b; say(s, ev, `${p.name} 過年領年終獎金 ${p.bonusM} 個月 +${fmt(b)}`); }
+    const red = (ageOf(p) < 65 ? L.COST.newYearParents : 0) + L.COST.newYearKid * (p.kids.length + 2);
+    forcedPay(s, p, red, '過年紅包'); say(s, ev, `${p.name} 過年包紅包給${ageOf(p) < 65 ? '爸媽和' : ''}小朋友 -${fmt(red)}`);
+  }
+  if (m === 5 && p.yN > 0) {
+    const annual = Math.round(p.yInc * 12 / p.yN);
+    const tax = incomeTax(p, annual), paid = Math.round((p.yWith || 0) * 12 / p.yN / 100) * 100, diff = tax - paid;
+    if (diff > 0) forcedPay(s, p, diff, '補稅'); else p.cash -= diff;
+    say(s, ev, `五月報稅：${p.name} 一年所得約 ${fmt(annual)}，應繳所得稅 ${fmt(tax)}，每月已預扣 ${fmt(paid)}，${diff > 0 ? `要補繳 -${fmt(diff)}` : diff < 0 ? `退稅 +${fmt(-diff)}` : '剛好不用補也不用退'}`);
+    p.yInc = 0; p.yN = 0; p.yWith = 0;
+  }
+  const bill = L.YEARLY_BILLS[m];
+  if (bill) {
+    const V = L.VEHICLE[p.vehicle] || L.VEHICLE.scooter, re = p.assets.filter(a => a.type === 're').length;
+    const amt = { plate: V.plate, fuel: V.fuel, house: (p.rent ? 0 : 3000) + re * 6000, land: (p.rent ? 0 : 1500) + re * 3000 }[bill.key];
+    if (amt > 0) { forcedPay(s, p, amt, bill.name); say(s, ev, `${p.name} 繳${bill.name} -${fmt(amt)}`); }
+  }
+  if (m % 2 === 1) {
+    let r = rand(s), t = 0;
+    for (const x of L.INVOICE) { t += x.p; if (r < t) { p.cash += x.amt; say(s, ev, `統一發票開獎：${p.name} 中了${x.name} +${fmt(x.amt)}`); break; } }
+  }
+}
+
+function pickW(s, tbl) { const r = rand(s); let t = 0; for (const x of tbl) { t += x.p; if (r < t) return x; } return tbl[tbl.length - 1]; }
+const insOK = (p, k) => p.ins && p.ins[k] && (p.insAt[k] ?? 0) < p.turns;
+function covered(s, p, k, cost, why) {
+  const cov = insOK(p, k) ? Math.round(cost * L.INSURANCE[k].cover) : 0;
+  forcedPay(s, p, cost - cov, why);
+  return cov ? `（${L.INSURANCE[k].name}理賠 ${fmt(cov)}，自付 ${fmt(cost - cov)}）` : `（沒有${L.INSURANCE[k].name}，全部自付）`;
+}
+
+function layoff(s, p, ev, why) {
+  const yrs = Math.floor((p.companyM || 0) / 12);
+  const sev = Math.round(Math.min(L.LAW.severanceMax, yrs * L.LAW.severancePerYear) * p.salary / 100) * 100;
+  const ub = Math.round(insured(p) * L.LAW.unempRate / 100) * 100, maxM = ageOf(p) >= 45 ? 9 : 6;
+  p.cash += sev;
+  p.jobless = 3; p.ub = { amt: ub, m: 3, why: '失業給付' };
+  p.reSal = Math.round(p.salary * (0.9 + rand(s) * 0.25) / 100) * 100; p.newCo = true;
+  p.extra = []; p.aiRisk = 0; p.parental = 0;
+  say(s, ev, `${why}：${p.name} 被資遣。資遣費 +${fmt(sev)}（年資 ${yrs} 年 × 0.5 個月薪水，最多 6 個月）；接下來 3 個月找工作，每月領失業給付 ${fmt(ub)}（投保薪資 6 成，最多可領 ${maxM} 個月）`);
+}
+
+// 每個月隨機發生的事（機率依年齡）
+function randomLife(s, p, ev) {
+  const age = ageOf(p), R = L.RISK, C = L.COST;
+  if (rand(s) < R.red(age)) { const x = pickW(s, L.RED); forcedPay(s, p, x.amt, '紅包'); say(s, ev, `${p.name} 收到喜帖：${x.who}，包紅包 -${fmt(x.amt)}`); }
+  if (rand(s) < R.white(age)) { const x = pickW(s, L.WHITE); forcedPay(s, p, x.amt, '白包'); say(s, ev, `${p.name}：${x.who} -${fmt(x.amt)}`); }
+  if (rand(s) < R.sick(age)) say(s, ev, `${p.name} 急病住院 5 天，病房差額和自費項目共 ${fmt(C.sick)}` + covered(s, p, 'med', C.sick, '住院費'));
+  if (rand(s) < R.major(age) / (p.checkup > 0 ? 2 : 1)) {
+    const cost = p.checkup > 0 ? C.major / 2 : C.major;
+    let t = `${p.name} 檢查出重大疾病${p.checkup > 0 ? '（有做健檢，比較早發現，花費減半）' : ''}，自費藥物和手術共 ${fmt(cost)}` + covered(s, p, 'med', cost, '醫療費');
+    if (onJob(p)) { p.jobless = C.majorJobless; p.reSal = p.salary; t += `，要請假治療 ${C.majorJobless} 個月沒有薪水`; }
+    say(s, ev, t);
+  }
+  if (rand(s) < R.crash()) {
+    const V = L.VEHICLE[p.vehicle] || L.VEHICLE.scooter, third = rand(s) < 0.3, cost = V.fix + (third ? C.crashThird : 0);
+    say(s, ev, `${p.name} 騎車開車出了車禍，修車 ${fmt(V.fix)}${third ? `，還撞傷別人要賠 ${fmt(C.crashThird)}` : ''}` + covered(s, p, 'car', cost, '車禍'));
+  }
+  if (onJob(p) && rand(s) < R.injury(p.risky)) {
+    p.jobless = 2; p.reSal = p.salary; p.ub = { amt: insured(p), m: 2, why: '職災傷病給付' };
+    say(s, ev, `${p.name} 上班時受傷（職災），要休養 2 個月。醫療費由勞保職災保險支付，休養期間每月領職災傷病給付 ${fmt(insured(p))}`);
+  }
+  const n = props(p);
+  if (n && rand(s) < R.quake()) say(s, ev, `大地震！${p.name} 名下 ${n} 間房子牆面龜裂要修 ${fmt(n * C.quake)}` + covered(s, p, 'home', n * C.quake, '地震修繕'));
+  if (n && rand(s) < R.typhoon(monthOf(s, p))) say(s, ev, `颱風來襲！${p.name} 名下 ${n} 間房子漏水淹水要修 ${fmt(n * C.typhoon)}` + covered(s, p, 'home', n * C.typhoon, '颱風修繕'));
+  if (!p.care && (p.careN || 0) < 2 && rand(s) < R.care(age)) {
+    p.care = C.careMonths; p.careN = (p.careN || 0) + 1;
+    say(s, ev, `${p.name} 的爸媽中風需要長期照顧。申請長照 2.0 補助後，每月還要自付 ${fmt(C.care)}，大約 ${C.careMonths} 個月（報稅可以扣長照特別扣除額）`);
+  }
+  if (p.aiRisk > 0) { p.aiRisk--; if (onJob(p) && rand(s) < 0.11) layoff(s, p, ev, '公司導入 AI 縮編'); }
+  if (p.guar && rand(s) < 0.01) { p.guar = false; forcedPay(s, p, 300000, '代償'); say(s, ev, `${p.name} 幫忙作保的親戚繳不出房貸，銀行找保證人代償 -${fmt(300000)}`); }
+  p.later = (p.later || []).filter(x => {
+    if (x.t > p.turns) return true;
+    if (rand(s) < x.p) { if (x.amt > 0) p.cash += x.amt; else forcedPay(s, p, -x.amt, x.why); say(s, ev, x.hit); }
+    else if (x.miss) say(s, ev, x.miss);
+    return false;
+  });
+}
+
+// 人生與職場卡
+function drawLife(s, p, deck) {
+  const all = deck === 'career' ? L.CAREER_CARDS : L.LIFE_CARDS;
+  for (let k = 0; k < all.length * 2; k++) {
+    if (!s.decks[deck] || !s.decks[deck].length) s.decks[deck] = shuffle(s, all.map(c => c.id));
+    const id = s.decks[deck].shift();
+    const c = all.find(x => x.id === id);
+    if (!c) continue;
+    if (!c.when || c.when(p)) return c;
+  }
+  return null;
+}
+const homePrice = p => Math.min(20000000, Math.max(6000000, Math.round(p.salary * 12 * 10 / 100000) * 100000));
+const mortgagePay = loan => Math.round(loan * (0.022 / 12) / (1 - Math.pow(1 + 0.022 / 12, -360)) / 100) * 100;
+
+// 把一張卡變成畫面要顯示的選擇（數字照這位玩家算好）
+function lifeChoice(s, p, c) {
+  const L1 = { id: c.id, title: c.title, desc: c.desc, opts: c.opts.slice(), cost: c.opts.map(() => 0) };
+  const H = p.exp.housing;
+  switch (c.id) {
+    case 'L1': L1.desc = `房東說下個月起房租漲 10%（${fmt(H)} → ${fmt(Math.round(H * 1.1 / 100) * 100)}）。搬家要花 2.5 萬搬家費，但可以找到原價的房子。`; break;
+    case 'L2': L1.desc = `房東要賣房子，你一定要搬。搬家費 2.5 萬，新房子房租多 8%（${fmt(H)} → ${fmt(Math.round(H * 1.08 / 100) * 100)}）。`; break;
+    case 'L3': {
+      const price = homePrice(p), down = Math.round(price * 0.2), pay = mortgagePay(price - down);
+      L1.desc = `總價 ${fmt(price)} 的房子，頭期款 2 成 ${fmt(down)}，其餘跟銀行貸 30 年、利率 2.2%，每月房貸 ${fmt(pay)}（現在房租 ${fmt(H)}）。買了以後不用付房租，但每年要繳房屋稅、地價稅，地震颱風也要自己修。`;
+      L1.cost[0] = down; L1.price = price; break;
+    }
+    case 'L4': L1.cost[0] = 100000; break;
+    case 'L8': L1.cost[0] = 500; break;
+    case 'L9': L1.cost[0] = 80000; break;
+    case 'L10': L1.cost[0] = 12000; break;
+    case 'L11': L1.cost[0] = 40000; break;
+    case 'C1': L1.desc = `新公司月薪多 15%（${fmt(p.salary)} → ${fmt(Math.round(p.salary * 1.15 / 100) * 100)}），但年資重新算，將來被資遣時資遣費會變少（你現在的年資 ${Math.floor((p.companyM || 0) / 12)} 年）。`; break;
+    case 'C2': L1.desc = `表現被看見，升遷並加薪 8%（${fmt(p.salary)} → ${fmt(Math.round(p.salary * 1.08 / 100) * 100)}）。`; break;
+    case 'C4': L1.cost[0] = 20000; break;
+    case 'C5': L1.cost[0] = 25000; break;
+    case 'C6': L1.desc = `接下來 3 個月可以加班，每月多領加班費 ${fmt(Math.round(p.salary * 0.15 / 100) * 100)}。但連續加班，有 2 成機率累到掛急診。`; break;
+  }
+  return L1;
+}
+
+function lifeSquare(s, p, deck) {
+  const T = s.turn;
+  if (deck === 'career' && p.retired) deck = 'life';
+  if (deck === 'career' && !onJob(p)) { log(s, `${p.name} ${p.parental > 0 ? '正在育嬰留停' : '正在休養或找工作'}，職場的事這次跟你無關`); T.phase = 'post'; return; }
+  const c = drawLife(s, p, deck);
+  if (!c) { T.phase = 'post'; return; }
+  T.life = lifeChoice(s, p, c);
+  T.phase = 'life';
+}
+
+function familySquare(s, p) {
+  const T = s.turn, age = ageOf(p);
+  if (!p.married && age < 50) {
+    T.life = { id: 'MARRY', title: '遇到想共度一生的人', desc: '結婚要辦婚宴、拍婚紗、買金飾，扣掉親友包的紅包，自己大約要出 15 萬。婚後兩個人一起生活，生活費每月 +8,000，配偶也會分擔家用每月 +1 萬。',
+      opts: ['結婚（15 萬）', '先不要'], cost: [150000, 0] };
+    T.phase = 'life'; return;
+  }
+  if (p.married && age < 46 && p.kids.length < D.MAX_CHILDREN) {
+    const birth = L.LAW.birthGrant + (onJob(p) ? insured(p) * L.LAW.laborBirthMonths : 0);
+    T.life = { id: 'BABY', title: '家裡多了一個小寶貝',
+      desc: `政府生育補助加上勞保生育給付，一共可以領 ${fmt(birth)}。小孩 5 歲以前每月有育兒津貼（第 1 名 5,000、第 2 名 6,000、第 3 名起 7,000）；之後安親班、補習、大學學費，花費會越來越多。要不要請育嬰留職停薪 6 個月在家帶小孩？期間領投保薪資的 8 成（${fmt(Math.round(insured(p) * L.LAW.parentalRate))}）。`,
+      opts: ['照常上班', '育嬰留停 6 個月'], cost: [0, 0], birth };
+    T.phase = 'life'; return;
+  }
+  log(s, age >= 46 ? `${p.name} 帶爸媽去健康檢查，全家平安` : `${p.name} 全家出遊，家裡熱鬧但支出不變`);
+  T.phase = 'post';
+}
+
+function doLife(s, p, i) {
+  const T = s.turn, c = T.life;
+  i = Math.max(0, Math.min(c.opts.length - 1, i | 0));
+  if (c.cost[i] > p.cash) throw new Error('現金不夠，可以先向銀行借錢');
+  const ev = [];
+  const r100 = x => Math.round(x / 100) * 100;
+  const say1 = t => say(s, ev, `${p.name}：${t}`);
+  const id = c.id;
+  if (id === 'MARRY') { if (!i) { p.cash -= 150000; marry(p); say1('結婚了！婚宴自付 15 萬，之後生活費 +8,000、配偶分擔家用 +1 萬'); } else say1('先專心拚事業'); }
+  else if (id === 'BABY') {
+    p.kids.push(0); syncKids(p); p.cash += c.birth;
+    if (i) { p.parental = L.LAW.parentalMonths; p.extra = []; }
+    say1(`迎接新生兒，領生育補助與生育給付 +${fmt(c.birth)}${i ? `，請育嬰留停 6 個月，每月領 ${fmt(Math.round(insured(p) * L.LAW.parentalRate))}` : ''}`);
+  }
+  else if (id === 'L1') { if (!i) { p.exp.housing = r100(p.exp.housing * 1.1); say1(`接受漲租，房租變成 ${fmt(p.exp.housing)}`); } else { forcedPay(s, p, 25000, '搬家費'); say1('搬家，付搬家費 -2.5 萬，房租維持不變'); } }
+  else if (id === 'L2') { forcedPay(s, p, 25000, '搬家費'); p.exp.housing = r100(p.exp.housing * 1.08); say1(`搬家 -2.5 萬，新房租 ${fmt(p.exp.housing)}`); }
+  else if (id === 'L3') {
+    if (!i) {
+      const down = c.cost[0], loan = c.price - down;
+      p.cash -= down; p.rent = false; p.exp.housing = mortgagePay(loan); p.debts.mortgage = loan; p.home = c.price;
+      say1(`買下自住房，付頭期款 -${fmt(down)}，每月房貸 ${fmt(p.exp.housing)}，不用再付房租`);
+    } else say1('繼續租房子，保留現金');
+  }
+  else if (id === 'L4') {
+    if (!i) { p.cash -= 100000; p.later.push({ t: p.turns + 6, p: 0.5, amt: 100000, why: '', hit: `${p.name} 的朋友把 10 萬還來了`, miss: `${p.name} 借出去的 10 萬，朋友一直沒還，聯絡不上了` }); say1('借給朋友 10 萬，約好半年後還'); }
+    else say1('婉拒借錢');
+  }
+  else if (id === 'L5') { if (!i) { p.guar = true; say1('答應當保證人。之後每個月都有可能被銀行找去代償'); } else say1('婉拒當保證人'); }
+  else if (id === 'L6') {
+    if (!i) { p.cash += 580000; say1('老家賣掉，扣仲介費後拿到 +58 萬'); }
+    else { p.assets.push({ aid: s.nextId++, type: 're', kind: '老家', name: '繼承的老家（出租）', cost: 600000, down: 0, mortgage: 0, cf: 3000 }); say1('留下老家出租，每月租金 +3,000'); }
+  }
+  else if (id === 'L7') { if (!i) { p.cash += 200000; say1('繼承遺產，50 萬存款還掉 30 萬欠款，拿到 +20 萬'); } else say1('向法院拋棄繼承，存款和欠款都跟你無關'); }
+  else if (id === 'L8') {
+    if (!i) { p.cash -= 500; let w = 0; for (let k = 0; k < 10; k++) if (rand(s) < 1 / 32) w += 400; p.cash += w; say1(`合買大樂透花 500 元，${w ? `中了普獎拿回 ${fmt(w)}` : '一個號碼都沒對中'}。長期來看，買彩券平均只拿回一小部分`); }
+    else say1('不買樂透，把錢留下來');
+  }
+  else if (id === 'L9') {
+    if (!i) { p.cash -= 80000; say1('植牙 -8 萬'); }
+    else { p.later.push({ t: p.turns + 6, p: 0.5, amt: -120000, why: '植牙', hit: `${p.name} 拖太久，旁邊的牙也壞了，要植兩顆 -12 萬`, miss: '' }); say1('先不植牙'); }
+  }
+  else if (id === 'L10') { if (!i) { p.cash -= 12000; p.checkup = 12; say1('做自費健檢 -1.2 萬，一年內重大疾病機率與花費減半'); } else say1('這次不做健檢'); }
+  else if (id === 'L11') { if (!i) { p.cash -= 40000; p.exp.living = Math.max(0, p.exp.living - 600); say1('做近視雷射 -4 萬，以後每月少花 600 買眼鏡和隱形眼鏡'); } else say1('繼續戴眼鏡'); }
+  else if (id === 'L12') { if (!i) { const a = Math.floor(p.cash * 0.5); p.cash -= a; say1(`照著轉帳，被騙走 ${fmt(a)}！公務機關不會打電話要你轉帳`); } else say1('掛掉電話打 165 查證，是詐騙'); }
+  else if (id === 'C1') { if (!i) { p.salary = r100(p.salary * 1.15); p.companyM = 0; say1(`跳槽成功，月薪 ${fmt(p.salary)}，年資重新算`); } else say1('留在原公司，年資繼續累積'); }
+  else if (id === 'C2') { p.salary = r100(p.salary * 1.08); say1(`升遷，月薪變成 ${fmt(p.salary)}`); }
+  else if (id === 'C3') {
+    if (!i) { p.salary = r100(p.salary * 0.9); say1(`接受減薪，月薪 ${fmt(p.salary)}`); }
+    else { p.reSal = p.salary; p.newCo = true; p.jobless = 2; say1('自願離職，沒有資遣費、也不能領失業給付，找工作 2 個月'); }
+  }
+  else if (id === 'C4') {
+    if (!i) { p.cash -= 20000; p.salary = r100(p.salary * 1.05); say1(`參加 AI 轉職培訓 -2 萬，學會新技能，月薪 +5%（${fmt(p.salary)}）`); }
+    else { p.aiRisk = 6; say1('不理會。接下來半年，每個月都有可能被資遣'); }
+  }
+  else if (id === 'C5') {
+    if (!i) { p.cash -= 25000; const d = die(s); T.dice = [d]; if (d >= 3) { p.salary += 6000; say1(`擲出 ${d} 點，考上證照！月薪 +6,000`); } else say1(`擲出 ${d} 點，這次沒考上，報名費和補習費 2.5 萬白花了`); }
+    else say1('這次不考');
+  }
+  else if (id === 'C6') {
+    if (!i) { p.extra.push({ amt: r100(p.salary * 0.15), m: 3, why: '加班費' }); p.later.push({ t: p.turns + 2, p: 0.2, amt: -L.COST.sick, why: '急診', hit: `${p.name} 連續加班累倒掛急診 -${fmt(L.COST.sick)}`, miss: '' }); say1('接下來 3 個月加班，每月多領加班費'); }
+    else say1('準時下班，顧好身體');
+  }
+  else if (id === 'C7') {
+    if (!i) { p.extra.push({ amt: 8000, m: 6, why: '兼差' }); p.later.push({ t: p.turns + 3, p: 0.15, amt: -20000, why: '兼差意外', hit: `${p.name} 兼差跑外送擦撞受傷，醫藥費和修車 -2 萬`, miss: '' }); say1('開始下班兼差，接下來 6 個月每月 +8,000'); }
+    else say1('不兼差，下班好好休息');
+  }
+  else if (id === 'C8') {
+    if (!i) { p.exp.living += 3000; say1('跟著公司搬，每月通勤費 +3,000'); }
+    else { p.reSal = p.salary; p.newCo = true; p.jobless = 2; say1('自願離職，沒有資遣費、也不能領失業給付，找工作 2 個月'); }
+  }
+  T.result = ev;
+  T.life = null;
+  T.phase = 'post';
+}
+
 // ---------- 動作 ----------
-const TURN_ACTIONS = new Set(['mbuy', 'msell', 'roll', 'dream', 'chooseDeal', 'pick', 'buy', 'pass', 'charity', 'learn', 'borrow', 'repay', 'end', 'obuy', 'odream', 'ocharity']);
+const TURN_ACTIONS = new Set(['life', 'opt', 'mbuy', 'msell', 'roll', 'dream', 'chooseDeal', 'pick', 'buy', 'pass', 'charity', 'learn', 'borrow', 'repay', 'end', 'obuy', 'odream', 'ocharity']);
 
 export function apply(state, actor, a, now) {
   const s = JSON.parse(JSON.stringify(state));
   const fn = () => {
+    if (a.type === 'pick') {
+      if (s.status !== 'lobby') throw new Error('遊戲已經開始');
+      const p = s.players[actor];
+      if (!p) throw new Error('你不是玩家');
+      const k = a.pick;
+      if (!k) { delete p.pick; return; }
+      const age = k.age ? k.age | 0 : 0;
+      if (age && (age < L.AGE_MIN || age > L.AGE_MAX)) throw new Error(`年齡要在 ${L.AGE_MIN}～${L.AGE_MAX} 歲之間`);
+      if (k.prof === 'custom') {
+        const sal = Math.round((+k.salary || 0) / 100) * 100;
+        if (sal < 29500 || sal > 500000) throw new Error('月薪要在 29,500～500,000 之間（最低是基本工資）');
+        p.pick = { prof: 'custom', name: String(k.name || '自訂職業').trim().slice(0, 8) || '自訂職業', salary: sal, age };
+      } else p.pick = { prof: D.PROFESSIONS.some(x => x.id === k.prof) ? k.prof : '', age };
+      return;
+    }
     if (a.type === 'join') {
       if (s.status !== 'lobby') { if (!s.players[actor]) throw new Error('遊戲已經開始，只能觀戰'); return; }
       return addPlayer(s, actor, a.name, false);
@@ -596,7 +1005,7 @@ export function apply(state, actor, a, now) {
       if (actor !== s.host && actor !== '__local') throw new Error('只有房主可以這樣做');
       if (a.type === 'restart') {
         s.status = 'lobby'; s.turn = null; s.winner = null; s.reason = null; s.log = [];
-        for (const id of s.seats) { const p = s.players[id]; s.players[id] = { id, name: p.name, bot: p.bot, color: p.color }; }
+        for (const id of s.seats) { const p = s.players[id]; s.players[id] = { id, name: p.name, bot: p.bot, color: p.color, ...(p.pick ? { pick: p.pick } : {}) }; }
         return;
       }
       if (s.status !== 'lobby') throw new Error('遊戲進行中不能改');
@@ -722,6 +1131,21 @@ function turnAction(s, p, a, now) {
       return;
     }
     case 'end': need(s, 'post'); return endTurn(s, now);
+    case 'life': need(s, 'life'); return doLife(s, p, a.i);
+    case 'opt': {
+      if (T.phase === 'dream') throw new Error('先選好夢想');
+      if (p.ring !== 'inner') throw new Error('自由大道不用再管這些');
+      if (a.k === 'selfRet') {
+        if (p.retired) throw new Error('已經退休了');
+        p.selfRet = !!a.on;
+        log(s, `${p.name} ${a.on ? `開始勞退自提 6%，每月從薪水存 ${fmt(selfRetAmt(p))} 到退休帳戶` : '停止勞退自提'}`);
+        return;
+      }
+      if (!L.INSURANCE[a.k]) throw new Error('沒有這種保險');
+      p.ins[a.k] = !!a.on; if (a.on) p.insAt[a.k] = p.turns;
+      log(s, `${p.name} ${a.on ? '投保' : '退保'}${L.INSURANCE[a.k].name}${a.on ? `，每月保費 ${fmt(insPrem(p, a.k))}` : ''}`);
+      return;
+    }
     case 'mbuy': case 'msell':
       if (T.phase === 'dream') throw new Error('先選好夢想');
       return mTrade(s, p, a.k, a.amt, a.type === 'msell');
@@ -813,10 +1237,20 @@ export function aiAction(s, p) {
     }
     case 'charity': return { type: 'charity', yes: T.amount <= p.cash - buffer(p) };
     case 'learn': return { type: 'learn', yes: T.amount <= p.cash - buffer(p) };
+    case 'life': {
+      const c = T.life, card = [...L.LIFE_CARDS, ...L.CAREER_CARDS].find(x => x.id === c.id);
+      let i = c.id === 'MARRY' ? (p.cash > 300000 ? 0 : 1) : c.id === 'BABY' ? 0 : card && card.ai ? card.ai(s, p, c) : 0;
+      if (c.cost[i] > p.cash - buffer(p)) i = c.opts.length - 1;
+      return { type: 'life', i };
+    }
     case 'post': {
       const sell = aiSell(s, p);
       if (sell) return sell;
       if (p.ring === 'inner') {
+        const want = { med: ageOf(p) >= 30, home: props(p) > 0, car: p.vehicle === 'car' };
+        for (const k in want) if (!!p.ins[k] !== want[k]) return { type: 'opt', k, on: want[k] };
+        const sr = !p.retired && ageOf(p) >= 40 && cashflow(p) + selfRetAmt(p) > 20000;
+        if (!p.retired && !!p.selfRet !== sr) return { type: 'opt', k: 'selfRet', on: sr };
         const spare = p.cash - buffer(p) * 3;
         if (p.bankLoan > 0 && spare >= U) return { type: 'repay', kind: 'bank', amt: Math.min(p.bankLoan, Math.floor(spare / U) * U) };
         for (const k of ['card', 'car', 'student']) if (p.debts[k] && p.debts[k] <= spare && p.debts[k] <= p.exp[k] * 40) return { type: 'repay', kind: k };
@@ -860,7 +1294,7 @@ function fallback(phase) {
   return ({
     dream: { type: 'dream', d: 0 }, roll: { type: 'roll', n: 1 }, chooseDeal: { type: 'chooseDeal', size: 'small' },
     pick: { type: 'pick', i: 0 }, deal: { type: 'pass' }, charity: { type: 'charity', yes: false },
-    learn: { type: 'learn', yes: false }, obiz: { type: 'obuy', yes: false }, odream: { type: 'odream', yes: false },
+    learn: { type: 'learn', yes: false }, life: { type: 'life', i: 9 }, obiz: { type: 'obuy', yes: false }, odream: { type: 'odream', yes: false },
     ocharity: { type: 'ocharity', yes: false },
   })[phase] || { type: 'end' };
 }
