@@ -47,6 +47,7 @@ a { color: inherit; }
 .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; border: 2px solid rgba(0,0,0,.2); }
 .tag { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: #ddd6c4; color: #4a4560; font-weight: 500; }
 .off { opacity: .5; }
+.offtag { background: #ff5a5f; color: #fff; font-size: .7em; vertical-align: middle; }
 
 /* 遊戲 */
 .top { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }

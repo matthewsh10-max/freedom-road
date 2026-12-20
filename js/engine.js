@@ -601,7 +601,7 @@ export function apply(state, actor, a, now) {
         const x = safeAi(s, p);
         if (x.type === 'sell') doSell(s, p, x.aid, x.qty); else turnAction(s, p, x, now);
       }
-      if (!p.bot && s.turn.n !== n0) log(s, `${p.name} 超過時間，由 AI 代打`);
+      if (!p.bot && s.turn.n !== n0) log(s, a.reason === 'offline' ? `${p.name} 離線中，由 AI 代打` : `${p.name} 超過時間，由 AI 代打`);
       if (s.status === 'playing' && s.turn.n === n0) s.turn.lastAt = now;
       return;
     }

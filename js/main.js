@@ -188,7 +188,7 @@ function boardHTML(ring) {
   const dice = (T.dice || []).map(d => `<span class="die">${d}</span>`).join('');
   const sqName = T.square ? D.SQUARE_INFO[T.square].name : '';
   const center = `<div class="center" style="grid-row:2/${H};grid-column:2/${W}">
-    <div class="who"><span class="dot" style="background:${cp.color};display:inline-block;vertical-align:-1px"></span> ${esc(cp.name)}</div>
+    <div class="who"><span class="dot" style="background:${cp.color};display:inline-block;vertical-align:-1px"></span> ${esc(cp.name)}${!cp.bot && !room.online.has(cp.id) ? '（離線）' : ''}</div>
     <div class="small muted">第 ${cp.turns} 個月・${cp.ring === 'inner' ? '打卡圈' : '自由大道'}</div>
     ${dice ? `<div class="dice">${dice}</div>` : ''}
     ${sqName ? `<div class="sq">走到「${esc(sqName)}」</div>` : ''}
@@ -236,10 +236,11 @@ function actHTML() {
   let h = '';
   if (st.status === 'over') return `<div class="act"><h3>遊戲結束</h3><div class="btns"><button class="pri" data-a="result">看結果</button></div></div>`;
   if (!mine) {
-    h += `<h3>${esc(cp.name)} 的回合</h3>`;
+    const cpOff = !cp.bot && !room.online.has(cp.id);
+    h += `<h3>${esc(cp.name)} 的回合${cpOff ? ' <span class="tag offtag">離線</span>' : ''}</h3>`;
     if (T.card && T.phase !== 'pick') h += cardHTML(T.card);
     if (T.phase === 'obiz') h += bizCardHTML(t.outerBiz[T.biz], T.biz);
-    h += `<p class="muted" style="color:var(--muted);margin:0">${cp.bot ? '電腦思考中…' : '等待對方操作…'}</p>`;
+    h += `<p class="muted" style="color:var(--muted);margin:0">${cp.bot ? '電腦思考中…' : cpOff ? '對方離線中，幾秒後由 AI 代打…' : '等待對方操作…'}</p>`;
   } else {
     const cash = p.cash;
     switch (T.phase) {
