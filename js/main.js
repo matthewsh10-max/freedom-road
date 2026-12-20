@@ -1,8 +1,8 @@
 // 自由之路：畫面與操作
-import * as E from './engine.js?v=202612210112';
-import * as D from './data.js?v=202612210112';
-import * as L from './life-data.js?v=202612210112';
-import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612210112';
+import * as E from './engine.js?v=202612210139';
+import * as D from './data.js?v=202612210139';
+import * as L from './life-data.js?v=202612210139';
+import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612210139';
 
 const $ = id => document.getElementById(id);
 const app = $('app');
@@ -341,6 +341,15 @@ function actHTML() {
     if (T.phase === 'obiz') h += bizCardHTML(t.outerBiz[T.biz], T.biz);
     if (T.phase === 'life' && T.life) h += lifeCardHTML(T.life, 0, false);
     if (T.phase === 'roll') h += eventsHTML(T);
+    if (T.botWait) {
+      // 電腦這回合做了什麼，看完由房主（房主離線時任何玩家）按確認
+      const n = Math.min(st.log.length, (st.logN || 0) - (T.logN0 || 0));
+      const lines = (n > 0 ? st.log.slice(-n) : []).filter(l => !/^市場快報/.test(l));
+      const canOk = p && !p.bot && (me() === st.host || !room.online.has(st.host));
+      h += `<div class="result" style="background:#eef7ff;border-left-color:#1b6fb3;color:#1d3550"><b style="font-size:13px">${esc(cp.name)} 這回合做了什麼</b>${lines.map(l => `<p style="margin:0">${esc(l)}</p>`).join('') || '<p style="margin:0">沒有特別的事</p>'}</div>` +
+        (canOk ? `<div class="btns"><button class="pri" data-a="botNext">確認，換下一位</button></div>` : `<p class="small" style="margin:0;color:var(--muted)">等房主按確認…</p>`);
+      return `<div class="act">${h}</div>`;
+    }
     h += `<p class="muted" style="color:var(--muted);margin:0">${cp.bot ? '電腦思考中…' : cpOff ? '對方離線中，幾秒後由 AI 代打…' : '等待對方操作…'}</p>`;
   } else {
     const cash = p.cash;
@@ -628,6 +637,7 @@ const handlers = {
     act({ type: 'pick', pick });
   },
   life(el) { act({ type: 'life', i: +el.dataset.i }); },
+  botNext() { act({ type: 'botNext' }); },
   opt(el) { act({ type: 'opt', k: el.dataset.k, on: el.dataset.on === '1' }); },
   kick(el) { act({ type: 'kick', pid: el.dataset.id }); },
   set() { act({ type: 'settings', theme: $('sTheme').value, turnSec: +$('sTurn').value, maxMin: +$('sMax').value, rankEvery: +$('sRank').value }); },

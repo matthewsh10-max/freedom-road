@@ -1,6 +1,6 @@
 // 自由之路：規則引擎（純函式，房間狀態是一個 JSON 物件）
-import * as D from './data.js?v=202612210112';
-import * as L from './life-data.js?v=202612210112';
+import * as D from './data.js?v=202612210139';
+import * as L from './life-data.js?v=202612210139';
 
 const U = D.BANK_UNIT;
 
@@ -254,7 +254,7 @@ function beginTurn(s, now) {
           s.turn = {
             pid: p.id, n: (s.turn.n || 0) + 1, phase: p.dream == null ? 'dream' : 'roll',
             card: null, options: null, dice: null, square: null, note: s.turn.payNote ?? null, events: s.turn.events || null,
-            startAt: now, lastAt: now, deadline: now + s.settings.turnSec * 1000,
+            startAt: now, lastAt: now, deadline: now + s.settings.turnSec * 1000, logN0: s.logN || 0,
           };
           return;
         }
@@ -1018,6 +1018,8 @@ function doLife(s, p, i) {
   T.phase = 'post';
 }
 
+const humans = s => s.seats.filter(id => !s.players[id].bot && !s.players[id].out);
+
 // ---------- 動作 ----------
 const TURN_ACTIONS = new Set(['life', 'opt', 'mbuy', 'msell', 'roll', 'dream', 'chooseDeal', 'pick', 'buy', 'pass', 'charity', 'learn', 'borrow', 'repay', 'end', 'obuy', 'odream', 'ocharity']);
 
@@ -1085,13 +1087,28 @@ export function apply(state, actor, a, now) {
       const ok = p.bot || now >= s.turn.deadline || (a.reason === 'offline' && now >= s.turn.lastAt + 6000);
       if (!ok) throw new Error('還沒輪到代打');
       const n0 = s.turn.n;
+      // 電腦玩家做完決定後先停下來，等真人按「確認」才換下一位（太久沒人按就自動繼續）
+      if (p.bot && s.turn.botWait) {
+        if (now < s.turn.deadline) throw new Error('等真人確認');
+        return endTurn(s, now);
+      }
       for (let i = 0; i < (a.all ? 30 : 1) && s.status === 'playing' && s.turn.n === n0; i++) {
         const x = safeAi(s, p);
+        if (p.bot && x.type === 'end' && humans(s).length) {
+          s.turn.botWait = true; s.turn.deadline = now + s.settings.turnSec * 1000; s.turn.lastAt = now;
+          return;
+        }
         if (x.type === 'sell') doSell(s, p, x.aid, x.qty); else turnAction(s, p, x, now);
       }
       if (!p.bot && s.turn.n !== n0) log(s, a.reason === 'offline' ? `${p.name} 離線中，由 AI 代打` : `${p.name} 超過時間，由 AI 代打`);
       if (s.status === 'playing' && s.turn.n === n0) s.turn.lastAt = now;
       return;
+    }
+    if (a.type === 'botNext') {
+      if (!s.turn.botWait) return;
+      const q = s.players[actor];
+      if (actor !== '__local' && (!q || q.bot)) throw new Error('只有玩家可以按確認');
+      return endTurn(s, now);
     }
     if (!TURN_ACTIONS.has(a.type)) throw new Error('不明的動作');
     if (actor !== s.turn.pid && actor !== '__local') throw new Error('還沒輪到你');
@@ -1359,6 +1376,7 @@ function botResponses(s) {
 export function needsDriver(s, now, onlineIds) {
   if (!s || s.status !== 'playing') return null;
   const p = cur(s);
+  if (p.bot && s.turn.botWait) return now >= s.turn.deadline ? { type: 'auto' } : null;
   if (p.bot) return now >= s.turn.lastAt + 650 ? { type: 'auto' } : null;
   if (now >= s.turn.deadline) return { type: 'auto', all: true };
   if (onlineIds && !onlineIds.has(p.id) && now >= s.turn.lastAt + 6000) return { type: 'auto', all: true, reason: 'offline' };
