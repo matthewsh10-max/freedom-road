@@ -524,7 +524,13 @@ $('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeMo
   const saved = (() => { try { return JSON.parse(localStorage.getItem('fr_local') || 'null'); } catch { return null; } })();
   const code = params.get('room');
   if (code && hasFirebase() && LS.get('fr_name', '')) {
-    try { await enterRoom(await FirebaseRoom.open(code, LS.get('fr_name', ''))); return; } catch (e) { toast(e.message); }
+    // 重新整理後自動回房間；網路或登入一時沒準備好就再試兩次
+    let err = null;
+    for (let i = 0; i < 3; i++) {
+      try { await enterRoom(await FirebaseRoom.open(code, LS.get('fr_name', ''))); return; }
+      catch (e) { err = e; if (/找不到/.test(e.message)) break; await new Promise(r => setTimeout(r, 1500)); }
+    }
+    toast('回不到房間：' + err.message + '，請按「加入房間」再試一次');
   } else if (!code && saved && saved.status === 'playing') {
     enterRoom(new LocalRoom('me', saved.players.me ? saved.players.me.name : '我', saved));
     return;
