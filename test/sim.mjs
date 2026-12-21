@@ -1,5 +1,6 @@
 import * as E from '../js/engine.js';
 import fs from 'fs'; const MK = JSON.parse(fs.readFileSync(new URL('../market/days.json', import.meta.url)));
+try { MK.history = JSON.parse(fs.readFileSync(new URL('../market/history.json', import.meta.url))).days; } catch {}
 import * as D from '../js/data.js';
 const N = +process.argv[2] || 200, players = +process.argv[3] || 4, th = process.argv[4] || 'tw';
 const stats = { reasons: {}, rounds: [], exitTurns: {}, outs: 0, errors: 0, stuck: 0, winProf: {}, hShare: [], hOwn: 0, exits: 0, life: {} };

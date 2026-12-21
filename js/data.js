@@ -76,6 +76,7 @@ export const SQUARE_INFO = {
 export const STOCKS = {};
 
 // 交易所：真實投資標的（價格與每日漲跌由 market/days.json 提供，這裡是抓不到資料時的備用值）
+export const MARKET_DAYS = 70;  // 每局從十年歷史行情隨機抽幾天
 export const MARKET_AMP = 2.5;   // 每回合是一個月，把一天的真實漲跌放大 2.5 倍
 export const MARKET_ASSETS = {
   TSMC: { name: '台積電', price: 2125, yield: 0.012, unit: '股' },

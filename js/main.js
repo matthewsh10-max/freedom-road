@@ -1,8 +1,8 @@
 // 自由之路：畫面與操作
-import * as E from './engine.js?v=202612212206';
-import * as D from './data.js?v=202612212206';
-import * as L from './life-data.js?v=202612212206';
-import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612212206';
+import * as E from './engine.js?v=202612212249';
+import * as D from './data.js?v=202612212249';
+import * as L from './life-data.js?v=202612212249';
+import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612212249';
 
 const $ = id => document.getElementById(id);
 const app = $('app');
@@ -14,7 +14,9 @@ const LS = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { re
 let room = null, st = null, tab = 'me', ringView = null, busy = false, market = null;
 const params = new URLSearchParams(location.search);
 
-fetch('market/days.json', { cache: 'no-cache' }).then(r => r.json()).then(m => { market = m; if (!room) render(); }).catch(() => {});
+fetch('market/days.json', { cache: 'no-cache' }).then(r => r.json()).then(m => { market = { ...m, history: (market && market.history) || [] }; if (!room) render(); }).catch(() => {});
+// 十年歷史行情：開局時隨機抽來播放
+fetch('market/history.json').then(r => r.json()).then(h => { if (market) market.history = h.days || []; else market = { history: h.days || [] }; }).catch(() => {});
 
 // 開局時現查比特幣、以太幣即時價（CoinGecko 允許網頁直接讀取）；查不到就用每日檔的收盤價
 async function liveMarket() {
@@ -149,7 +151,7 @@ function rulesHTML() {
   <ul class="glist">${D.GLOSSARY.map(([k, v]) => `<li><b>${esc(k)}</b>：${esc(v)}</li>`).join('')}</ul>
   <p><b>收入來源有哪幾種：</b></p>
   <ul class="glist">${Object.values(D.INCOME_GUIDE).map(g => `<li><b>${esc(g.title)}</b>：${esc(g.what)}${esc(g.earn)}${esc(g.growth || '')}${esc(g.market || '')}</li>`).join('')}</ul>
-  <p><b>交易所：</b>輪到你時可以買賣台積電、0050、0056、美股、比特幣、以太幣、黃金、美債。每回合播放一天的真實行情（漲跌放大 2.5 倍代表一個月），頭條新聞就是漲跌的原因。有配息的標的，配息算被動收入。台股習慣：漲是紅色、跌是綠色。</p>
+  <p><b>交易所：</b>輪到你時可以買賣台積電、0050、0056、美股、比特幣、以太幣、黃金、美債。每回合從過去十年（包含 2020 年疫情股災、2022 年升息、AI 熱潮）的真實行情裡隨機抽一天播放（漲跌放大 2.5 倍代表一個月），頭條新聞就是當天漲跌的原因。有配息的標的，配息算被動收入。台股習慣：漲是紅色、跌是綠色。</p>
   <p><b>小心詐騙：</b>「保證獲利」「穩賺不賠」的投資卡是詐騙，買了錢就拿不回來。</p>
   <p><b>借錢：</b>銀行借款以 1 萬為單位，每月利息 ${D.BANK_RATE} 元。付不出每月支出會破產：資產半價賣給銀行、停 2 回合，還是付不出就出局。</p>
   <p><b>限時：</b>每回合有時間限制，超過時間或斷線，由 AI 幫你走完這回合。</p>
@@ -536,7 +538,7 @@ function marketHTML() {
       ${mine ? `<td class="r"><button data-a="mbuy" data-k="${k}">買</button> <button class="bad" data-a="msell" data-k="${k}" ${held ? '' : 'disabled'}>賣</button></td>` : ''}</tr>`;
   }).join('');
   return `<div class="sheet">
-    <div><h4>市場快報 ${L && L.date ? `・${esc(L.date)} 真實行情` : m.real ? '' : '・模擬行情'}</h4><div class="news">${L ? news : '<p class="small" style="margin:0">遊戲開始後第一回合會播放最新一天的行情。</p>'}</div></div>
+    <div><h4>市場快報 ${m.real ? '・真實新聞' : '・模擬行情'}</h4><div class="news">${L ? news : '<p class="small" style="margin:0">遊戲開始後每回合播放一則市場快報。</p>'}</div></div>
     ${mine ? `<div class="row"><input id="mAmt" inputmode="numeric" placeholder="金額" value="10000" style="flex:1 1 120px">
       <button class="bad" data-a="mamt" data-v="10000" style="flex:0 0 auto">1 萬</button><button class="bad" data-a="mamt" data-v="50000" style="flex:0 0 auto">5 萬</button><button class="bad" data-a="mamt" data-v="all" style="flex:0 0 auto">全部</button></div>
       <p class="small" style="margin:0;color:var(--muted)">現金 ${fmt(p.cash)}。按「賣」會賣出上面填的金額；填「全部」就整筆賣掉。</p>`
@@ -545,7 +547,7 @@ function marketHTML() {
     <details class="guide"><summary>這些投資是什麼？（新手看這裡）</summary>
       ${['stock', 'crypto', 'gold', 'bond'].map(k => { const g = D.INCOME_GUIDE[k]; return `<p style="margin-top:8px"><b>${esc(g.title)}</b>${esc(g.what)}${esc(g.earn)}${esc(g.watch)}</p>`; }).join('')}
     </details>
-    <p class="small" style="margin:0;color:var(--muted)">起始價格是真實收盤價${m.live ? '（比特幣、以太幣是開局時的即時價）' : ''}，之後每回合照一天的真實漲跌 × ${D.MARKET_AMP} 變動（一回合代表一個月）。資料更新：${esc(m.updated || '－')}。新聞連結開在新分頁。</p>
+    <p class="small" style="margin:0;color:var(--muted)">起始價格是現在的真實收盤價${m.live ? '（比特幣、以太幣是開局時的即時價）' : ''}，之後每回合從過去十年隨機抽一天的真實漲跌 × ${D.MARKET_AMP} 變動（一回合代表一個月）。價格更新：${esc(m.updated || '－')}。新聞連結開在新分頁。</p>
   </div>`;
 }
 
@@ -572,7 +574,7 @@ function gameHTML() {
   const body = { me: meHTML, mk: marketHTML, pl: playersHTML, log: logHTML }[tab]();
   return `<div class="top"><div class="topin"><b>自由之路</b><span class="small muted">${room.local ? '單機' : '房間 ' + esc(st.code)}</span><span class="sp"></span>
     <span class="timer" id="timer"></span><button class="ghost" data-a="menu" style="min-height:36px;padding:4px 12px">選單</button></div><div class="tbar" id="tbar" style="width:0"></div></div>
-  <div class="ticker" data-a="tabmk"><span class="lab">${L && L.date ? esc(L.date.slice(5).replace('-', '/')) : '快報'}</span><span class="hd">${esc(head)}</span></div>
+  <div class="ticker" data-a="tabmk"><span class="lab">快報</span><span class="hd">${esc(head)}</span></div>
   <div class="gmain"><section>
     ${anyOuter ? `<div class="ringsw"><button class="${ringView === 'inner' ? 'on' : ''}" data-a="ring" data-r="inner">打卡圈</button><button class="${ringView === 'outer' ? 'on' : ''}" data-a="ring" data-r="outer">自由大道</button></div>` : ''}
     ${boardHTML(ringView)}${actHTML()}</section>

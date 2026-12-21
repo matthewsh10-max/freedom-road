@@ -1,3 +1,4 @@
-test/outer_state.json
-.DS_Store
 *.tmp
+.DS_Store
+market/.news_cache.json
+test/outer_state.json

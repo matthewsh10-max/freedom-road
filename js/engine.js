@@ -1,6 +1,6 @@
 // 自由之路：規則引擎（純函式，房間狀態是一個 JSON 物件）
-import * as D from './data.js?v=202612212206';
-import * as L from './life-data.js?v=202612212206';
+import * as D from './data.js?v=202612212249';
+import * as L from './life-data.js?v=202612212249';
 
 const U = D.BANK_UNIT;
 
@@ -62,20 +62,22 @@ function buildMarket(s, m) {
     assets[k] = { name: base.name, unit: base.unit, price, yield: src && src.yield != null ? +src.yield : base.yield, last: 0, start: price };
   }
   const clean = t => String(t || '').slice(0, 90);
-  let days = ((m && m.days) || []).filter(d => d && d.moves).map(d => ({
-    date: clean(d.date), moves: Object.fromEntries(Object.keys(D.MARKET_ASSETS).map(k => [k, +d.moves[k] || 0])),
-    news: (d.news || []).slice(0, 3).map(n => ({ title: clean(n.title), src: clean(n.src).slice(0, 20), link: /^https:\/\//.test(n.link || '') ? String(n.link).slice(0, 600) : '' })),
+  // 十年歷史行情（有新聞說明的日子）加上最近的行情，隨機抽一部分放進這一局，播放順序打亂、不顯示日期
+  const pool = [...((m && m.history) || []), ...((m && m.days) || [])].filter(d => d && d.moves);
+  let days = shuffle(s, pool).slice(0, D.MARKET_DAYS).map(d => ({
+    moves: Object.fromEntries(Object.keys(D.MARKET_ASSETS).map(k => [k, +d.moves[k] || 0])),
+    news: (d.news || []).slice(0, 2).map(n => ({ title: clean(n.title), src: clean(n.src).slice(0, 20), link: /^https:\/\//.test(n.link || '') ? String(n.link).slice(0, 600) : '' })),
   }));
   const real = days.length > 0;
   if (!real) {
     days = Array.from({ length: 20 }, (_, i) => ({
-      date: '', news: [],
+      news: [],
       moves: Object.fromEntries(Object.entries(D.MARKET_VOL).map(([k, v]) => [k, Math.round(gauss(s) * v * 100) / 100])),
     }));
   }
-  const rest = shuffle(s, days.map((_, i) => i).slice(0, -1));
+  const rest = days.map((_, i) => i);
   const live = !!(m && m.assets && Object.values(m.assets).some(x => x && x.live));
-  return { assets, days, order: [days.length - 1, ...rest], ptr: 0, last: null, real, live, updated: (m && m.updated) || null };
+  return { assets, days, order: rest, ptr: 0, last: null, real, live, updated: (m && m.updated) || null };
 }
 function tickMarket(s) {
   const m = s.market;
@@ -90,11 +92,12 @@ function tickMarket(s) {
     a.price = Math.max(a.price * (1 + mv / 100), a.start * 0.05);
     a.last = mv; moves[k] = mv;
   }
-  m.last = { date: d.date, news: d.news, moves };
+  m.last = { news: d.news, moves };
+  if (m.ptr % m.order.length === 0) m.order = shuffle(s, m.order); // 播完一輪重新打亂
   refreshDiv(s);
   const top = Object.keys(moves).sort((a, b) => Math.abs(moves[b]) - Math.abs(moves[a])).slice(0, 3)
     .map(k => `${m.assets[k].name} ${moves[k] > 0 ? '+' : ''}${moves[k]}%`).join('、');
-  log(s, `市場快報${d.date ? '（' + d.date.slice(5).replace('-', '/') + ' 真實行情）' : ''}：${top}`);
+  log(s, `市場快報：${top}`);
 }
 function mTrade(s, p, k, amt, sell) {
   const a = s.market && s.market.assets[k];
