@@ -1,8 +1,8 @@
 // 自由之路：畫面與操作
-import * as E from './engine.js?v=202612210139';
-import * as D from './data.js?v=202612210139';
-import * as L from './life-data.js?v=202612210139';
-import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612210139';
+import * as E from './engine.js?v=202612212206';
+import * as D from './data.js?v=202612212206';
+import * as L from './life-data.js?v=202612212206';
+import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612212206';
 
 const $ = id => document.getElementById(id);
 const app = $('app');
@@ -187,7 +187,8 @@ function lobbyHTML() {
   ${pickHTML()}
   <div class="panel"><h2>遊戲設定</h2>
     <label>版本 ${sel('sTheme', Object.entries(D.THEMES).map(([k, t]) => [k, t.name]), S.theme)}</label>
-    <label>每回合思考時間 ${sel('sTurn', [[30, '30 秒'], [45, '45 秒'], [60, '60 秒'], [90, '90 秒'], [120, '2 分鐘']], S.turnSec)}</label>
+    <label>超時 AI 代打 ${sel('sTurn', [[0, '不代打（不限時間，慢慢想）'], [60, '超過 1 分鐘由 AI 代打'], [120, '超過 2 分鐘由 AI 代打'], [180, '超過 3 分鐘由 AI 代打'], [300, '超過 5 分鐘由 AI 代打'], [600, '超過 10 分鐘由 AI 代打']], S.turnSec)}</label>
+    <p class="note">選「不代打」時，有人離線或太久沒動作，其他玩家可以按「請 AI 幫他走這回合」。</p>
     <label>整場遊戲時間 ${sel('sMax', [[0, '不限，玩到有人贏'], [20, '20 分鐘'], [30, '30 分鐘'], [45, '45 分鐘'], [60, '60 分鐘'], [90, '90 分鐘']], S.maxMin)}</label>
     <label>進度排行 ${sel('sRank', [[0, '不公布'], [3, '每 3 個月公布一次'], [6, '每 6 個月公布一次'], [12, '每 12 個月（一年）公布一次']], S.rankEvery ?? 6)}</label>
     ${D.THEMES[S.theme].disclaimer ? `<p class="note">${esc(D.THEMES[S.theme].disclaimer)}</p>` : ''}
@@ -350,7 +351,9 @@ function actHTML() {
         (canOk ? `<div class="btns"><button class="pri" data-a="botNext">確認，換下一位</button></div>` : `<p class="small" style="margin:0;color:var(--muted)">等房主按確認…</p>`);
       return `<div class="act">${h}</div>`;
     }
-    h += `<p class="muted" style="color:var(--muted);margin:0">${cp.bot ? '電腦思考中…' : cpOff ? '對方離線中，幾秒後由 AI 代打…' : '等待對方操作…'}</p>`;
+    const idle = !cp.bot && p && !p.bot && room.now() >= T.lastAt + 30000;
+    h += `<p class="muted" style="color:var(--muted);margin:0">${cp.bot ? '電腦思考中…' : cpOff ? (st.settings.turnSec ? '對方離線中，幾秒後由 AI 代打…' : '對方離線中…') : '等待對方操作…'}</p>`;
+    if (idle) h += `<div class="btns"><button class="bad" data-a="helpAi">請 AI 幫 ${esc(cp.name)} 走這回合</button></div>`;
   } else {
     const cash = p.cash;
     switch (T.phase) {
@@ -593,10 +596,14 @@ function overModal() {
 function tick() {
   const el = $('timer'), bar = $('tbar');
   if (!el || !st || st.status !== 'playing' || !room) return;
-  const left = Math.max(0, Math.ceil((st.turn.deadline - room.now()) / 1000));
   const total = st.settings.turnSec;
   const mine = st.turn.pid === me();
-  el.textContent = (mine ? '你剩 ' : '') + left + ' 秒';
+  // 對方 30 秒沒動作時，畫面要重畫才會出現「請 AI 幫他走」的按鈕
+  const cp = E.cur(st), p = meP();
+  if (!mine && !cp.bot && p && !p.bot && room.now() >= st.turn.lastAt + 30000 && !document.querySelector('[data-a=helpAi]')) render();
+  if (!total) { el.textContent = mine ? '輪到你' : ''; bar.style.width = '0'; return; }
+  const left = Math.max(0, Math.ceil((st.turn.deadline - room.now()) / 1000));
+  el.textContent = (mine ? '你剩 ' : '') + (left >= 60 ? `${Math.floor(left / 60)} 分 ${left % 60} 秒` : left + ' 秒');
   bar.style.width = Math.min(100, left / total * 100) + '%';
   bar.classList.toggle('warn', left <= 10);
 }
@@ -638,6 +645,7 @@ const handlers = {
   },
   life(el) { act({ type: 'life', i: +el.dataset.i }); },
   botNext() { act({ type: 'botNext' }); },
+  helpAi() { act({ type: 'auto', all: true, reason: 'manual' }); },
   opt(el) { act({ type: 'opt', k: el.dataset.k, on: el.dataset.on === '1' }); },
   kick(el) { act({ type: 'kick', pid: el.dataset.id }); },
   set() { act({ type: 'settings', theme: $('sTheme').value, turnSec: +$('sTurn').value, maxMin: +$('sMax').value, rankEvery: +$('sRank').value }); },
@@ -650,7 +658,9 @@ const handlers = {
   result() { overShown = false; overModal(); },
   restart() { closeModal(); overShown = false; act({ type: 'restart' }); },
   menu() {
-    modal(`<h2>選單</h2><button data-a="rules">怎麼玩</button>${room.local ? '' : '<button data-a="copy">複製邀請連結</button>'}<button class="bad" data-a="home">離開遊戲</button><button class="pri" data-a="close">回到遊戲</button>`);
+    const opts = [[0, '不代打（慢慢想）'], [60, '超過 1 分鐘代打'], [120, '超過 2 分鐘代打'], [180, '超過 3 分鐘代打'], [300, '超過 5 分鐘代打'], [600, '超過 10 分鐘代打']];
+    const tsel = me() === st.host && st.status === 'playing' ? `<label>超時 AI 代打 <select id="gTurn" data-a="setTurn">${opts.map(([v, t]) => `<option value="${v}" ${v === st.settings.turnSec ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : '';
+    modal(`<h2>選單</h2>${tsel}<button data-a="rules">怎麼玩</button>${room.local ? '' : '<button data-a="copy">複製邀請連結</button>'}<button class="bad" data-a="home">離開遊戲</button><button class="pri" data-a="close">回到遊戲</button>`);
   },
   tab(el) { tab = el.dataset.t; render(); },
   tabmk() { tab = 'mk'; render(); },
@@ -682,7 +692,7 @@ document.addEventListener('click', e => {
   const h = handlers[el.dataset.a];
   if (h) { e.preventDefault(); h(el); }
 });
-document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.a === 'set') handlers.set(); if (e.target.dataset && e.target.dataset.a === 'pickSet') handlers.pickSet(); });
+document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.a === 'setTurn') { act({ type: 'settings', turnSec: +e.target.value }); toast('已更改代打設定'); } if (e.target.dataset && e.target.dataset.a === 'set') handlers.set(); if (e.target.dataset && e.target.dataset.a === 'pickSet') handlers.pickSet(); });
 $('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 
 // ---------- 啟動 ----------

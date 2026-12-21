@@ -1,6 +1,6 @@
 // 自由之路：規則引擎（純函式，房間狀態是一個 JSON 物件）
-import * as D from './data.js?v=202612210139';
-import * as L from './life-data.js?v=202612210139';
+import * as D from './data.js?v=202612212206';
+import * as L from './life-data.js?v=202612212206';
 
 const U = D.BANK_UNIT;
 
@@ -147,7 +147,7 @@ export function newRoom(code, hostId, hostName, now) {
   for (const c of code) seed = Math.imul(seed ^ c.charCodeAt(0), 2654435761) >>> 0;
   const s = {
     v: 0, code, status: 'lobby', host: hostId, createdAt: now,
-    settings: { theme: 'tw', turnSec: 60, maxMin: 0, rankEvery: 6 },
+    settings: { theme: 'tw', turnSec: 0, maxMin: 0, rankEvery: 6 },
     seats: [], players: {}, rng: seed, log: [], nextId: 1,
     turn: null, winner: null, reason: null,
   };
@@ -254,7 +254,7 @@ function beginTurn(s, now) {
           s.turn = {
             pid: p.id, n: (s.turn.n || 0) + 1, phase: p.dream == null ? 'dream' : 'roll',
             card: null, options: null, dice: null, square: null, note: s.turn.payNote ?? null, events: s.turn.events || null,
-            startAt: now, lastAt: now, deadline: now + s.settings.turnSec * 1000, logN0: s.logN || 0,
+            startAt: now, lastAt: now, deadline: now + turnMs(s), logN0: s.logN || 0,
           };
           return;
         }
@@ -1018,6 +1018,8 @@ function doLife(s, p, i) {
   T.phase = 'post';
 }
 
+// 每回合時間：0 代表不限時、不自動代打（用很遠的期限表示）
+const turnMs = s => (s.settings.turnSec ? s.settings.turnSec * 1000 : 3650 * 86400000);
 const humans = s => s.seats.filter(id => !s.players[id].bot && !s.players[id].out);
 
 // ---------- 動作 ----------
@@ -1052,6 +1054,11 @@ export function apply(state, actor, a, now) {
         for (const id of s.seats) { const p = s.players[id]; s.players[id] = { id, name: p.name, bot: p.bot, color: p.color, ...(p.pick ? { pick: p.pick } : {}) }; }
         return;
       }
+      if (s.status === 'playing' && a.type === 'settings' && [0, 60, 120, 180, 300, 600].includes(a.turnSec)) {
+        s.settings.turnSec = a.turnSec; s.turn.deadline = now + turnMs(s);
+        log(s, a.turnSec ? `房主改成：超過 ${a.turnSec / 60} 分鐘由 AI 代打` : '房主改成：不自動代打，慢慢想');
+        return;
+      }
       if (s.status !== 'lobby') throw new Error('遊戲進行中不能改');
       if (a.type === 'addBot') {
         const used = s.seats.map(id => s.players[id].name);
@@ -1065,7 +1072,7 @@ export function apply(state, actor, a, now) {
       if (a.type === 'settings') {
         const st = s.settings;
         if (a.theme && D.THEMES[a.theme]) st.theme = a.theme;
-        if ([30, 45, 60, 90, 120].includes(a.turnSec)) st.turnSec = a.turnSec;
+        if ([0, 60, 120, 180, 300, 600].includes(a.turnSec)) st.turnSec = a.turnSec;
         if ([0, 20, 30, 45, 60, 90].includes(a.maxMin)) st.maxMin = a.maxMin;
         if ([0, 3, 6, 12].includes(a.rankEvery)) st.rankEvery = a.rankEvery;
         return;
@@ -1084,7 +1091,9 @@ export function apply(state, actor, a, now) {
     }
     if (a.type === 'auto') {
       const p = cur(s);
-      const ok = p.bot || now >= s.turn.deadline || (a.reason === 'offline' && now >= s.turn.lastAt + 6000);
+      // 其他真人可以手動請 AI 代打：這位玩家 30 秒沒動作（離線、手機睡著、忘了按）
+      const manual = a.reason === 'manual' && s.players[actor] && !s.players[actor].bot && actor !== p.id && now >= s.turn.lastAt + 30000;
+      const ok = p.bot || manual || now >= s.turn.deadline || (a.reason === 'offline' && s.settings.turnSec && now >= s.turn.lastAt + 6000);
       if (!ok) throw new Error('還沒輪到代打');
       const n0 = s.turn.n;
       // 電腦玩家做完決定後先停下來，等真人按「確認」才換下一位（太久沒人按就自動繼續）
@@ -1095,12 +1104,12 @@ export function apply(state, actor, a, now) {
       for (let i = 0; i < (a.all ? 30 : 1) && s.status === 'playing' && s.turn.n === n0; i++) {
         const x = safeAi(s, p);
         if (p.bot && x.type === 'end' && humans(s).length) {
-          s.turn.botWait = true; s.turn.deadline = now + s.settings.turnSec * 1000; s.turn.lastAt = now;
+          s.turn.botWait = true; s.turn.deadline = now + turnMs(s); s.turn.lastAt = now;
           return;
         }
         if (x.type === 'sell') doSell(s, p, x.aid, x.qty); else turnAction(s, p, x, now);
       }
-      if (!p.bot && s.turn.n !== n0) log(s, a.reason === 'offline' ? `${p.name} 離線中，由 AI 代打` : `${p.name} 超過時間，由 AI 代打`);
+      if (!p.bot && s.turn.n !== n0) log(s, a.reason === 'manual' ? `${s.players[actor].name} 請 AI 幫 ${p.name} 走完這回合` : a.reason === 'offline' ? `${p.name} 離線中，由 AI 代打` : `${p.name} 超過時間，由 AI 代打`);
       if (s.status === 'playing' && s.turn.n === n0) s.turn.lastAt = now;
       return;
     }
@@ -1379,6 +1388,6 @@ export function needsDriver(s, now, onlineIds) {
   if (p.bot && s.turn.botWait) return now >= s.turn.deadline ? { type: 'auto' } : null;
   if (p.bot) return now >= s.turn.lastAt + 650 ? { type: 'auto' } : null;
   if (now >= s.turn.deadline) return { type: 'auto', all: true };
-  if (onlineIds && !onlineIds.has(p.id) && now >= s.turn.lastAt + 6000) return { type: 'auto', all: true, reason: 'offline' };
+  if (s.settings.turnSec && onlineIds && !onlineIds.has(p.id) && now >= s.turn.lastAt + 6000) return { type: 'auto', all: true, reason: 'offline' };
   return null;
 }
