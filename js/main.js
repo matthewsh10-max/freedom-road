@@ -1,8 +1,8 @@
 // 自由之路：畫面與操作
-import * as E from './engine.js?v=202612261926';
-import * as D from './data.js?v=202612261926';
-import * as L from './life-data.js?v=202612261926';
-import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612261926';
+import * as E from './engine.js?v=202612261939';
+import * as D from './data.js?v=202612261939';
+import * as L from './life-data.js?v=202612261939';
+import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612261939';
 
 const $ = id => document.getElementById(id);
 const app = $('app');
@@ -451,13 +451,21 @@ function meHTML() {
   const mine = st.turn.pid === me() && st.status === 'playing' && st.turn.phase !== 'dream';
   const t = th();
   if (p.ring === 'outer') {
-    const pr = Math.min(1, (p.freeIncome - p.freeStart) / (p.freeGoal - p.freeStart));
+    const pr = Math.max(0, Math.min(1, (p.freeIncome - p.freeStart) / (p.freeGoal - p.freeStart)));
+    const dc = p.dream != null ? E.dreamCost(st, p) : 0;
+    const dpr = dc ? Math.min(1, p.cash / dc) : 0;
+    const biz = Object.entries(st.outerOwner || {}).filter(([, id]) => id === p.id).map(([i]) => t.outerBiz[i]).filter(Boolean);
+    const rows = [[`跳出打卡圈時的被動收入 × ${D.OUT_INCOME_MULT}`, '+' + fmt(p.freeStart)], ...biz.map(b => [esc(b.name), '+' + fmt(b.cf)])];
     return `<div class="sheet">
-      <div><h4>自由大道進度</h4><div class="prog"><i style="width:${pr * 100}%"></i></div>
-      <p class="small" style="margin:4px 0 0">自由收入 ${fmt(p.freeIncome)} ／ 目標 ${fmt(p.freeGoal)}</p></div>
+      <p class="small" style="margin:0;color:var(--muted)">你已經跳出打卡圈：不用再上班，薪水、房貸、生活費這些都留在打卡圈了。在自由大道每回合直接領「自由收入」，先做到下面任一項就贏。</p>
       <div class="kv"><div><small>現金</small><b>${fmt(p.cash)}</b></div><div><small>每回合自由收入</small><b class="up">+${fmt(p.freeIncome)}</b></div>
-      <div><small>投資市值</small><b>${fmt(E.mValue(st, p))}</b></div></div>
-      ${p.dream != null ? `<div><h4>我的夢想</h4><b>${esc(t.dreams[p.dream].name)}</b>：現在要 ${fmt(E.dreamCost(st, p))}${p.dreamMarks ? `（被踩了 ${p.dreamMarks} 次，變貴了）` : ''}</div>` : ''}
+      <div><small>投資市值</small><b>${fmt(E.mValue(st, p))}</b></div><div><small>年齡</small><b>${E.ageOf(p)} 歲</b></div></div>
+      <div><h4>贏法一：買下夢想</h4>${p.dream != null ? `<div class="prog"><i style="width:${dpr * 100}%"></i></div>
+        <p class="small" style="margin:4px 0 0"><b>${esc(t.dreams[p.dream].name)}</b>：現在要 ${fmt(dc)}${p.dreamMarks ? `（被踩了 ${p.dreamMarks} 次，變貴了）` : ''}；你有 ${fmt(p.cash)}，${p.cash >= dc ? '<b class="up">已經付得起，走到夢想格就能買下</b>' : `還差 ${fmt(dc - p.cash)}`}</p>` : '<p class="small" style="margin:0">還沒選夢想</p>'}</div>
+      <div><h4>贏法二：自由收入再多 ${fmt(D.OUT_GOAL)}</h4><div class="prog"><i style="width:${pr * 100}%"></i></div>
+        <p class="small" style="margin:4px 0 0">已經多了 ${fmt(Math.max(0, p.freeIncome - p.freeStart))}，還差 ${fmt(Math.max(0, p.freeGoal - p.freeIncome))}（目標 ${fmt(p.freeGoal)}）。走到「大事業」格買下事業，自由收入就會增加。</p></div>
+      <div><h4>自由收入從哪來</h4><table>${rows.map(([k, v]) => `<tr><td>${k}</td><td class="r">${v}</td></tr>`).join('')}<tr><td><b>每回合合計</b></td><td class="r"><b>${fmt(p.freeIncome)}</b></td></tr></table></div>
+      <p class="small" style="margin:0;color:var(--muted)">交易所的股票、比特幣還在，可以到「交易所」繼續買賣。</p>
     </div>`;
   }
   const pv = E.passive(p), te = E.totalExp(p), cf = E.cashflow(p);
