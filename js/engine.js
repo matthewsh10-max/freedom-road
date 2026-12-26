@@ -1,6 +1,6 @@
 // 自由之路：規則引擎（純函式，房間狀態是一個 JSON 物件）
-import * as D from './data.js?v=202612261917';
-import * as L from './life-data.js?v=202612261917';
+import * as D from './data.js?v=202612261926';
+import * as L from './life-data.js?v=202612261926';
 
 const U = D.BANK_UNIT;
 
@@ -1031,7 +1031,7 @@ const TURN_ACTIONS = new Set(['life', 'opt', 'mbuy', 'msell', 'roll', 'dream', '
 export function apply(state, actor, a, now) {
   const s = JSON.parse(JSON.stringify(state));
   const fn = () => {
-    if (a.type === 'pick') {
+    if (a.type === 'pickChar') {
       if (s.status !== 'lobby') throw new Error('遊戲已經開始');
       const p = s.players[actor];
       if (!p) throw new Error('你不是玩家');

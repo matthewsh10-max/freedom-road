@@ -1,8 +1,8 @@
 // 自由之路：畫面與操作
-import * as E from './engine.js?v=202612261917';
-import * as D from './data.js?v=202612261917';
-import * as L from './life-data.js?v=202612261917';
-import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612261917';
+import * as E from './engine.js?v=202612261926';
+import * as D from './data.js?v=202612261926';
+import * as L from './life-data.js?v=202612261926';
+import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612261926';
 
 const $ = id => document.getElementById(id);
 const app = $('app');
@@ -667,13 +667,13 @@ const handlers = {
   close() { closeModal(); },
   copy() { navigator.clipboard.writeText(shareURL()).then(() => toast('已複製邀請連結'), () => toast(shareURL())); },
   addBot() { act({ type: 'addBot' }); },
-  pickMode(el) { act({ type: 'pick', pick: el.dataset.m === 'draw' ? null : { prof: (meP().pick && meP().pick.prof) || '', age: (meP().pick && meP().pick.age) || 0 } }); },
-  pickSet() { const pk = meP().pick || {}; act({ type: 'pick', pick: { ...pk, prof: $('pkProf').value, ...($('pkProf').value === 'custom' ? { salary: pk.salary || 40000, name: pk.name || '' } : {}) } }); },
+  pickMode(el) { act({ type: 'pickChar', pick: el.dataset.m === 'draw' ? null : { prof: (meP().pick && meP().pick.prof) || '', age: (meP().pick && meP().pick.age) || 0 } }); },
+  pickSet() { const pk = meP().pick || {}; act({ type: 'pickChar', pick: { ...pk, prof: $('pkProf').value, ...($('pkProf').value === 'custom' ? { salary: pk.salary || 40000, name: pk.name || '' } : {}) } }); },
   pickSave() {
     const prof = $('pkProf').value, age = +($('pkAge').value || 0);
     const pick = { prof, age };
     if (prof === 'custom') { pick.name = $('pkName').value.trim(); pick.salary = +String($('pkSal').value).replace(/[,\s]/g, ''); }
-    act({ type: 'pick', pick });
+    act({ type: 'pickChar', pick });
   },
   life(el) { act({ type: 'life', i: +el.dataset.i }); },
   botNext() { act({ type: 'botNext' }); },
