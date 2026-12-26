@@ -1,6 +1,6 @@
 // 自由之路：規則引擎（純函式，房間狀態是一個 JSON 物件）
-import * as D from './data.js?v=202612261939';
-import * as L from './life-data.js?v=202612261939';
+import * as D from './data.js?v=202612262019';
+import * as L from './life-data.js?v=202612262019';
 
 const U = D.BANK_UNIT;
 
@@ -302,8 +302,10 @@ function collectPay(s, p) {
   p.am = (p.am || 0) + 1;
   s.turn.events = null;
   if (p.ring === 'outer') {
-    p.cash += p.freeIncome;
-    s.turn.payNote = `${p.name} 領自由收入 +${fmt(p.freeIncome)}`;
+    const ded = Math.min(p.oldDebt || 0, p.freeIncome);
+    p.cash += p.freeIncome - ded;
+    if (ded) p.oldDebt -= ded;
+    s.turn.payNote = `${p.name} 領自由收入 +${fmt(p.freeIncome)}${ded ? `，扣掉還舊債 ${fmt(ded)}${p.oldDebt ? `（還差 ${fmt(p.oldDebt)}）` : '（舊債還清了）'}` : ''}`;
     return;
   }
   const ev = [];
@@ -365,6 +367,14 @@ function checkExit(s, p) {
   p.freeIncome = pv * D.OUT_INCOME_MULT; p.freeStart = p.freeIncome; p.freeGoal = p.freeIncome + D.OUT_GOAL;
   p.charity = 0;
   log(s, `${p.name} 被動收入 ${fmt(pv)} 超過總支出，跳出打卡圈，進入自由大道！一次領 ${fmt(pv * D.OUT_START_MULT)}`);
+  // 舊債結清：銀行借款、車貸、卡債、學貸先用現金還，不夠的從之後每回合的自由收入扣（自住房貸跟著房子走）
+  const owe = (p.bankLoan || 0) + ['car', 'card', 'student'].reduce((t, k) => t + (p.debts[k] || 0), 0);
+  if (owe > 0) {
+    const pay = Math.min(owe, Math.max(0, p.cash));
+    p.cash -= pay; p.oldDebt = owe - pay; p.bankLoan = 0;
+    for (const k of ['car', 'card', 'student']) { p.debts[k] = 0; p.exp[k] = 0; }
+    log(s, `${p.name} 結清舊債 ${fmt(owe)}（銀行借款、車貸、卡債、學貸）：現金先還 ${fmt(pay)}${p.oldDebt ? `，還差 ${fmt(p.oldDebt)} 從之後的自由收入扣` : '，全部還清'}`);
+  }
 }
 
 function endTurn(s, now) {

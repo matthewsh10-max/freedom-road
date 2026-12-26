@@ -1,8 +1,8 @@
 // 自由之路：畫面與操作
-import * as E from './engine.js?v=202612261939';
-import * as D from './data.js?v=202612261939';
-import * as L from './life-data.js?v=202612261939';
-import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612261939';
+import * as E from './engine.js?v=202612262019';
+import * as D from './data.js?v=202612262019';
+import * as L from './life-data.js?v=202612262019';
+import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612262019';
 
 const $ = id => document.getElementById(id);
 const app = $('app');
@@ -142,7 +142,7 @@ function homeHTML() {
 function rulesHTML() {
   return `<h2>怎麼玩</h2>
   <p><b>目標：</b>讓「被動收入」超過「總支出」，跳出內圈「打卡圈」；進入外圈「自由大道」後，先讓自由收入再多 ${fmt(D.OUT_GOAL)}，或買下自己的夢想，就贏了。</p>
-  <p><b>怎麼贏：</b>進自由大道後買下夢想，或自由收入再多 ${fmt(D.OUT_GOAL)}，誰先做到誰贏；也可以設整場時間，時間到看進度。其他人都破產出局也算贏。每隔幾個月（大廳可設定）會公布一次進度排行，遊戲照樣繼續。</p>
+  <p><b>怎麼贏：</b>進自由大道後買下夢想，或自由收入再多 ${fmt(D.OUT_GOAL)}，誰先做到誰贏。跳出打卡圈時，銀行借款、車貸、卡債、學貸要先結清：用現金還，不夠的從之後的自由收入扣；也可以設整場時間，時間到看進度。其他人都破產出局也算贏。每隔幾個月（大廳可設定）會公布一次進度排行，遊戲照樣繼續。</p>
   <p><b>每回合 = 一個月：</b>開始時自動領這個月的現金流（薪水＋被動收入－支出），再擲骰前進。</p>
   <p><b>打卡圈格子：</b>機會（抽小投資或大投資）、市場（有人收購你的資產、通膨、升息降息）、花錢（衝動消費一定要付）、公益（捐 10% 收入，3 回合可擲 2 顆骰）、家人（結婚、生小孩）、職場（升遷、跳槽、減薪、AI 轉型、考證照、加班兼差）、人生（房東漲租、買房、借錢、作保、繼承、自費醫療、詐騙電話）、裁員（資遣費＋失業給付）、進修（下次抽投資看 2 張選 1）、獎金。</p>
   <p><b>真實人生：</b>每個角色有年齡，每回合長大一個月，滿 65 歲退休、薪水停止。遊戲月份跟現在的真實月份一樣：2 月過年領年終、包紅包，5 月報稅，4 月牌照稅、5 月房屋稅、7 月燃料費、11 月地價稅，單數月對統一發票。每個月也可能遇到紅白包、生病住院、車禍、地震颱風、爸媽需要長照。開局可以抽籤，也可以自己選職業（或自己填職業和月薪）和年齡。</p>
@@ -457,14 +457,15 @@ function meHTML() {
     const biz = Object.entries(st.outerOwner || {}).filter(([, id]) => id === p.id).map(([i]) => t.outerBiz[i]).filter(Boolean);
     const rows = [[`跳出打卡圈時的被動收入 × ${D.OUT_INCOME_MULT}`, '+' + fmt(p.freeStart)], ...biz.map(b => [esc(b.name), '+' + fmt(b.cf)])];
     return `<div class="sheet">
-      <p class="small" style="margin:0;color:var(--muted)">你已經跳出打卡圈：不用再上班，薪水、房貸、生活費這些都留在打卡圈了。在自由大道每回合直接領「自由收入」，先做到下面任一項就贏。</p>
+      <p class="small" style="margin:0;color:var(--muted)">你已經跳出打卡圈：不用再上班，生活費由被動收入支付。進來時銀行借款、車貸、卡債、學貸已經結清（現金不夠的部分從自由收入慢慢扣）。在自由大道每回合直接領「自由收入」，先做到下面任一項就贏。</p>
       <div class="kv"><div><small>現金</small><b>${fmt(p.cash)}</b></div><div><small>每回合自由收入</small><b class="up">+${fmt(p.freeIncome)}</b></div>
       <div><small>投資市值</small><b>${fmt(E.mValue(st, p))}</b></div><div><small>年齡</small><b>${E.ageOf(p)} 歲</b></div></div>
       <div><h4>贏法一：買下夢想</h4>${p.dream != null ? `<div class="prog"><i style="width:${dpr * 100}%"></i></div>
         <p class="small" style="margin:4px 0 0"><b>${esc(t.dreams[p.dream].name)}</b>：現在要 ${fmt(dc)}${p.dreamMarks ? `（被踩了 ${p.dreamMarks} 次，變貴了）` : ''}；你有 ${fmt(p.cash)}，${p.cash >= dc ? '<b class="up">已經付得起，走到夢想格就能買下</b>' : `還差 ${fmt(dc - p.cash)}`}</p>` : '<p class="small" style="margin:0">還沒選夢想</p>'}</div>
       <div><h4>贏法二：自由收入再多 ${fmt(D.OUT_GOAL)}</h4><div class="prog"><i style="width:${pr * 100}%"></i></div>
         <p class="small" style="margin:4px 0 0">已經多了 ${fmt(Math.max(0, p.freeIncome - p.freeStart))}，還差 ${fmt(Math.max(0, p.freeGoal - p.freeIncome))}（目標 ${fmt(p.freeGoal)}）。走到「大事業」格買下事業，自由收入就會增加。</p></div>
-      <div><h4>自由收入從哪來</h4><table>${rows.map(([k, v]) => `<tr><td>${k}</td><td class="r">${v}</td></tr>`).join('')}<tr><td><b>每回合合計</b></td><td class="r"><b>${fmt(p.freeIncome)}</b></td></tr></table></div>
+      <div><h4>自由收入從哪來</h4><table>${rows.map(([k, v]) => `<tr><td>${k}</td><td class="r">${v}</td></tr>`).join('')}<tr><td><b>每回合合計</b></td><td class="r"><b>${fmt(p.freeIncome)}</b></td></tr>
+        ${p.oldDebt ? `<tr><td>還舊債（每回合從自由收入扣，還差 ${fmt(p.oldDebt)}）</td><td class="r down">-${fmt(Math.min(p.oldDebt, p.freeIncome))}</td></tr>` : ''}</table></div>
       <p class="small" style="margin:0;color:var(--muted)">交易所的股票、比特幣還在，可以到「交易所」繼續買賣。</p>
     </div>`;
   }
