@@ -1,30 +1,61 @@
 // 連線層：單機（LocalRoom）與 Firebase 多人（FirebaseRoom）介面相同
-import * as E from './engine.js?v=202612212249';
-import { firebaseConfig } from './firebase-config.js?v=202612212249';
+import * as E from './engine.js?v=202612261917';
+import { firebaseConfig } from './firebase-config.js?v=202612261917';
 
 const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
 
 // ---------- 單機：自己＋電腦玩家 ----------
 export class LocalRoom {
   constructor(me, name, saved) {
-    this.me = me; this.subs = []; this.online = new Set([me]); this.local = true;
+    this.me = me; this.subs = []; this.online = new Set([me]); this.local = true; this.paused = 0; this.autoPaused = false;
     this.state = saved || E.newRoom('LOCAL', me, name, Date.now());
     if (!saved) { for (let i = 0; i < 3; i++) this.state = E.apply(this.state, me, { type: 'addBot' }, Date.now()); }
+    // 讀檔：關掉期間的時間不算，倒數從存檔當下接著走
+    if (saved && saved.savedAt) this.shift(Date.now() - saved.savedAt);
     this.timer = setInterval(() => this.drive(), 250);
+    // 單機時切到別的 App 或手機螢幕關掉就自動暫停，回來自動繼續
+    this.onVis = () => {
+      if (document.hidden) { this.save(); if (!this.paused) { this.autoPaused = true; this.pause(); } }
+      else if (this.autoPaused) { this.autoPaused = false; this.resume(); }
+    };
+    this.onHide = () => this.save();
+    document.addEventListener('visibilitychange', this.onVis);
+    window.addEventListener('pagehide', this.onHide);
   }
   now() { return Date.now(); }
   subscribe(fn) { this.subs.push(fn); fn(this.state); }
-  emit() {
-    try { localStorage.setItem('fr_local', JSON.stringify(this.state)); } catch {}
-    this.subs.forEach(f => f(this.state));
+  shift(dt) {
+    const s = this.state;
+    if (!(dt > 0)) return;
+    if (s.startedAt) s.startedAt += dt;
+    if (s.turn) for (const k of ['startAt', 'lastAt', 'deadline']) if (s.turn[k]) s.turn[k] += dt;
   }
-  async act(a) { this.state = E.apply(this.state, this.me, a, Date.now()); this.emit(); }
+  save() {
+    if (this.closed) return;
+    try { this.state.savedAt = this.paused || Date.now(); localStorage.setItem('fr_local', JSON.stringify(this.state)); } catch {}
+  }
+  emit() { this.save(); this.subs.forEach(f => f(this.state)); }
+  pause() { if (!this.paused) { this.paused = Date.now(); this.save(); this.subs.forEach(f => f(this.state)); } }
+  resume() { if (this.paused) { this.shift(Date.now() - this.paused); this.paused = 0; this.emit(); } }
+  async act(a) {
+    if (this.paused) throw new Error('遊戲暫停中，先按「繼續」');
+    this.state = E.apply(this.state, this.me, a, Date.now()); this.emit();
+  }
   drive() {
+    if (this.paused) return;
     const a = E.needsDriver(this.state, Date.now(), this.online);
     if (!a) return;
     try { this.state = E.apply(this.state, 'driver', a, Date.now()); this.emit(); } catch {}
   }
-  close() { clearInterval(this.timer); try { localStorage.removeItem('fr_local'); } catch {} }
+  // keep=true：存檔離開，下次從首頁按「繼續」
+  close(keep) {
+    clearInterval(this.timer);
+    document.removeEventListener('visibilitychange', this.onVis);
+    window.removeEventListener('pagehide', this.onHide);
+    if (keep) { this.save(); try { localStorage.setItem('fr_local_parked', '1'); } catch {} }
+    else { try { localStorage.removeItem('fr_local'); localStorage.removeItem('fr_local_parked'); } catch {} }
+    this.closed = true;
+  }
 }
 
 // ---------- Firebase ----------

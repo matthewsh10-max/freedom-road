@@ -1,8 +1,8 @@
 // 自由之路：畫面與操作
-import * as E from './engine.js?v=202612212249';
-import * as D from './data.js?v=202612212249';
-import * as L from './life-data.js?v=202612212249';
-import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612212249';
+import * as E from './engine.js?v=202612261917';
+import * as D from './data.js?v=202612261917';
+import * as L from './life-data.js?v=202612261917';
+import { LocalRoom, FirebaseRoom, createRoom, hasFirebase } from './net.js?v=202612261917';
 
 const $ = id => document.getElementById(id);
 const app = $('app');
@@ -125,6 +125,7 @@ function homeHTML() {
     <h1>自由之路</h1>
     <p class="lead">跳出打卡圈的理財桌遊。每回合是一個月：領薪水、買房收租、經營副業、投資台積電和比特幣，讓被動收入超過支出，再去實現夢想。</p>
     <div class="panel">
+      ${savedHTML()}
       <label>你的暱稱<input id="nm" maxlength="10" value="${esc(name)}" placeholder="例如：小明" autocomplete="nickname"></label>
       ${fb ? `<button class="pri" data-a="create">建立連線房間</button>
       <div class="row"><input id="code" maxlength="4" value="${esc(code)}" placeholder="房間代碼" autocapitalize="characters" style="flex:1 1 120px"><button data-a="join" style="flex:0 0 auto">加入房間</button></div>`
@@ -594,12 +595,30 @@ function overModal() {
     <div class="btns row">${me() === st.host ? '<button class="pri" data-a="restart">再玩一局</button>' : ''}<button data-a="home">回首頁</button><button class="bad" data-a="close">看棋盤</button></div>`);
 }
 
+// ---------- 單機存檔 ----------
+function savedGame() {
+  try { const s = JSON.parse(localStorage.getItem('fr_local') || 'null'); return s && s.status === 'playing' && s.players && s.players.me ? s : null; } catch { return null; }
+}
+function savedHTML() {
+  const s = savedGame();
+  if (!s) return '';
+  const p = s.players.me, t = s.savedAt ? new Date(s.savedAt) : null;
+  const when = t ? `${t.getMonth() + 1}/${t.getDate()} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}` : '';
+  return `<div class="saved"><b>有一局單機遊戲存檔</b><span class="small">${esc(p.name)}・第 ${p.turns || 0} 個月・${E.ageOf(p)} 歲${when ? '・存於 ' + when : ''}</span>
+    <div class="row"><button class="pri" data-a="soloLoad" style="flex:1">繼續上次的遊戲</button><button class="bad" data-a="soloDel" style="flex:0 0 auto">刪除存檔</button></div></div>`;
+}
+function pauseModal() {
+  modal(`<h2>遊戲暫停中</h2><p>電腦玩家和倒數都停住了。存檔一直都在，關掉網頁下次也能從首頁繼續。</p>
+    <button class="pri" data-a="resume">繼續遊戲</button><button data-a="saveQuit">存檔並回首頁</button>`);
+}
+
 // ---------- 計時 ----------
 function tick() {
   const el = $('timer'), bar = $('tbar');
   if (!el || !st || st.status !== 'playing' || !room) return;
   const total = st.settings.turnSec;
   const mine = st.turn.pid === me();
+  if (room.paused) { el.textContent = '暫停中'; return; }
   // 對方 30 秒沒動作時，畫面要重畫才會出現「請 AI 幫他走」的按鈕
   const cp = E.cur(st), p = meP();
   if (!mine && !cp.bot && p && !p.bot && room.now() >= st.turn.lastAt + 30000 && !document.querySelector('[data-a=helpAi]')) render();
@@ -629,10 +648,21 @@ const handlers = {
     catch (e) { toast(e.message || '加入失敗'); }
   },
   solo() {
+    if (savedGame() && !confirm('開新的一局會蓋掉目前的單機存檔，確定嗎？')) return;
     const name = ($('nm').value.trim() || '我').slice(0, 10);
     LS.set('fr_name', name);
     enterRoom(new LocalRoom('me', name, null));
   },
+  soloLoad() {
+    const s = savedGame(); if (!s) return render();
+    localStorage.removeItem('fr_local_parked');
+    enterRoom(new LocalRoom('me', s.players.me.name, s));
+  },
+  soloDel() { if (!confirm('刪除後這局就沒了，確定嗎？')) return; localStorage.removeItem('fr_local'); localStorage.removeItem('fr_local_parked'); render(); },
+  pause() { room.pause(); pauseModal(); },
+  resume() { closeModal(); room.resume(); },
+  saveQuit() { room.close(true); room = null; st = null; closeModal(); overShown = false; history.replaceState(null, '', location.pathname); render(); toast('已存檔，下次從首頁按「繼續上次的遊戲」'); },
+  quitAsk() { if (confirm('不存檔離開，這局會消失。確定嗎？')) handlers.home(); },
   rules() { modal(rulesHTML()); },
   close() { closeModal(); },
   copy() { navigator.clipboard.writeText(shareURL()).then(() => toast('已複製邀請連結'), () => toast(shareURL())); },
@@ -662,7 +692,9 @@ const handlers = {
   menu() {
     const opts = [[0, '不代打（慢慢想）'], [60, '超過 1 分鐘代打'], [120, '超過 2 分鐘代打'], [180, '超過 3 分鐘代打'], [300, '超過 5 分鐘代打'], [600, '超過 10 分鐘代打']];
     const tsel = me() === st.host && st.status === 'playing' ? `<label>超時 AI 代打 <select id="gTurn" data-a="setTurn">${opts.map(([v, t]) => `<option value="${v}" ${v === st.settings.turnSec ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : '';
-    modal(`<h2>選單</h2>${tsel}<button data-a="rules">怎麼玩</button>${room.local ? '' : '<button data-a="copy">複製邀請連結</button>'}<button class="bad" data-a="home">離開遊戲</button><button class="pri" data-a="close">回到遊戲</button>`);
+    modal(`<h2>選單</h2>${tsel}<button data-a="rules">怎麼玩</button>${room.local
+      ? (st.status === 'playing' ? '<button data-a="pause">暫停</button><button data-a="saveQuit">存檔並回首頁</button><button class="bad" data-a="quitAsk">不存檔離開</button>' : '<button class="bad" data-a="home">離開遊戲</button>')
+      : '<button data-a="copy">複製邀請連結</button><button class="bad" data-a="home">離開遊戲</button>'}<button class="pri" data-a="close">回到遊戲</button>`);
   },
   tab(el) { tab = el.dataset.t; render(); },
   tabmk() { tab = 'mk'; render(); },
@@ -695,7 +727,7 @@ document.addEventListener('click', e => {
   if (h) { e.preventDefault(); h(el); }
 });
 document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.a === 'setTurn') { act({ type: 'settings', turnSec: +e.target.value }); toast('已更改代打設定'); } if (e.target.dataset && e.target.dataset.a === 'set') handlers.set(); if (e.target.dataset && e.target.dataset.a === 'pickSet') handlers.pickSet(); });
-$('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal' && !(room && room.paused)) closeModal(); });
 
 // ---------- 啟動 ----------
 (async function boot() {
@@ -709,7 +741,7 @@ $('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeMo
       catch (e) { err = e; if (/找不到/.test(e.message)) break; await new Promise(r => setTimeout(r, 1500)); }
     }
     toast('回不到房間：' + err.message + '，請按「加入房間」再試一次');
-  } else if (!code && saved && saved.status === 'playing') {
+  } else if (!code && saved && saved.status === 'playing' && !localStorage.getItem('fr_local_parked')) {
     enterRoom(new LocalRoom('me', saved.players.me ? saved.players.me.name : '我', saved));
     return;
   }

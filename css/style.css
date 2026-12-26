@@ -34,6 +34,8 @@ a { color: inherit; }
 .panel h2 { margin: 0; font-size: 20px; }
 .panel label { font-size: 14px; color: var(--muted); display: grid; gap: 4px; }
 .panel .note { font-size: 13px; color: var(--muted); }
+.panel .saved { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid #e3c96a; background: #fff8df; border-radius: 12px; }
+.panel .saved .small { color: var(--muted); font-size: 13px; }
 @media (max-width: 760px) { .home { grid-template-columns: minmax(0,1fr); min-height: 0; } .home .art { order: -1; max-width: 420px; margin: 0 auto; } }
 
 /* 大廳 */
